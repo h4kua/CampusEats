@@ -35,6 +35,18 @@ public class OperatorOrderDAO {
         return orders;
     }
 
+    /** Returns the user_id who placed this order, or -1 if not found. */
+    public int getUserIdByOrder(int orderId) throws SQLException {
+        String sql = "SELECT user_id FROM orders WHERE order_id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, orderId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt("user_id") : -1;
+            }
+        }
+    }
+
     /**
      * Update order status — scoped to stallId so operators cannot touch other stalls' orders.
      * Returns true if the row was actually updated.

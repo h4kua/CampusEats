@@ -18,9 +18,10 @@ public class OperatorService {
     private static final Set<String> ALLOWED_STATUSES =
             Set.of("CONFIRMED", "PREPARING", "READY", "COLLECTED", "CANCELLED");
 
-    private final StallDAO         stallDAO    = new StallDAO();
-    private final OperatorOrderDAO orderDAO    = new OperatorOrderDAO();
-    private final MenuItemDAO      menuItemDAO = new MenuItemDAO();
+    private final StallDAO             stallDAO    = new StallDAO();
+    private final OperatorOrderDAO     orderDAO    = new OperatorOrderDAO();
+    private final MenuItemDAO          menuItemDAO = new MenuItemDAO();
+    private final NotificationService  notifSvc    = new NotificationService();
 
     // ── Stall ────────────────────────────────────────────────────────────────
 
@@ -37,11 +38,30 @@ public class OperatorService {
     /**
      * Advance an order to newStatus. Only validated statuses are accepted.
      * Ownership is enforced by scoping the UPDATE to stallId.
+     * A notification is created for the student on every successful transition.
      */
     public boolean updateOrderStatus(int orderId, int stallId, String newStatus)
             throws SQLException {
         if (!ALLOWED_STATUSES.contains(newStatus)) return false;
-        return orderDAO.updateStatus(orderId, stallId, newStatus);
+        boolean updated = orderDAO.updateStatus(orderId, stallId, newStatus);
+        if (updated) {
+            int userId = orderDAO.getUserIdByOrder(orderId);
+            if (userId > 0) {
+                notifSvc.notify(userId, orderId, buildStatusMessage(orderId, newStatus));
+            }
+        }
+        return updated;
+    }
+
+    private String buildStatusMessage(int orderId, String status) {
+        return switch (status) {
+            case "CONFIRMED"  -> "Pesanan #" + orderId + " dikonfirmasi oleh penjual.";
+            case "PREPARING"  -> "Pesanan #" + orderId + " sedang dipersiapkan.";
+            case "READY"      -> "Pesanan #" + orderId + " siap diambil! Silakan ke kantin.";
+            case "COLLECTED"  -> "Pesanan #" + orderId + " telah diambil. Selamat menikmati!";
+            case "CANCELLED"  -> "Pesanan #" + orderId + " dibatalkan oleh penjual.";
+            default           -> "Status pesanan #" + orderId + " diperbarui menjadi " + status + ".";
+        };
     }
 
     // ── Menu management ──────────────────────────────────────────────────────

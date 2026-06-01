@@ -22,6 +22,10 @@
         <a href="${pageContext.request.contextPath}/student/orders"
            class="text-white text-decoration-none small">Riwayat Pesanan</a>
         <span class="text-white small">Halo, <strong>${sessionScope.userName}</strong></span>
+        <a href="${pageContext.request.contextPath}/student/notifications"
+           class="position-relative text-white text-decoration-none" title="Notifikasi">
+            &#x1F514;<c:if test="${notifCount > 0}"><sup class="badge bg-danger rounded-pill" style="font-size:.6rem;">${notifCount}</sup></c:if>
+        </a>
         <a href="${pageContext.request.contextPath}/logout" class="btn btn-outline-light btn-sm">Keluar</a>
     </div>
 </nav>
