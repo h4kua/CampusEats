@@ -1,0 +1,86 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pilih Stall - CampusEats</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f4f6f9; }
+        .navbar-ce { background: #1a8a4a; }
+        .stall-card {
+            transition: transform .15s, box-shadow .15s;
+            border: none;
+            border-radius: .75rem;
+        }
+        .stall-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 .75rem 1.5rem rgba(0,0,0,.12) !important;
+        }
+        .btn-ce { background: #1a8a4a; color: #fff; border: none; border-radius: .5rem; }
+        .btn-ce:hover { background: #156b3a; color: #fff; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-ce navbar-dark px-3">
+    <a class="navbar-brand fw-bold" href="${pageContext.request.contextPath}/student/menu">CampusEats</a>
+    <div class="d-flex align-items-center gap-3">
+        <span class="text-white small">Halo, <strong>${sessionScope.userName}</strong></span>
+        <a href="${pageContext.request.contextPath}/logout" class="btn btn-outline-light btn-sm">Keluar</a>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h4 class="fw-bold mb-1">Stall Kantin</h4>
+        <p class="text-muted mb-0">Pilih stall untuk melihat menu yang tersedia.</p>
+    </div>
+
+    <c:if test="${not empty error}">
+        <div class="alert alert-danger alert-dismissible">
+            ${error}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </c:if>
+
+    <c:choose>
+        <c:when test="${empty stalls}">
+            <div class="text-center py-5">
+                <p class="text-muted fs-5">Belum ada stall yang tersedia saat ini.</p>
+                <p class="text-muted small">Hubungi admin untuk informasi lebih lanjut.</p>
+            </div>
+        </c:when>
+        <c:otherwise>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                <c:forEach var="stall" items="${stalls}">
+                    <div class="col">
+                        <div class="card h-100 stall-card shadow-sm">
+                            <div class="card-body d-flex flex-column">
+                                <div class="mb-2" style="font-size:2rem;">&#x1F37D;&#xFE0F;</div>
+                                <h5 class="card-title fw-bold mb-1">${stall.name}</h5>
+                                <p class="card-text text-muted small flex-grow-1">
+                                    <c:choose>
+                                        <c:when test="${not empty stall.description}">${stall.description}</c:when>
+                                        <c:otherwise>Tidak ada deskripsi.</c:otherwise>
+                                    </c:choose>
+                                </p>
+                                <p class="card-text mb-3">
+                                    <small class="text-muted fst-italic">Operator: ${stall.operatorName}</small>
+                                </p>
+                                <a href="${pageContext.request.contextPath}/student/menu?stallId=${stall.stallId}"
+                                   class="btn btn-ce w-100">Lihat Menu &#x2192;</a>
+                            </div>
+                        </div>
+                    </div>
+                </c:forEach>
+            </div>
+        </c:otherwise>
+    </c:choose>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
