@@ -11,7 +11,7 @@ public class DBUtil {
         "?useSSL=false&serverTimezone=Asia/Shanghai" +
         "&allowPublicKeyRetrieval=true&characterEncoding=UTF-8";
     private static final String USER = "root";
-    private static final String PASSWORD = ""; // ganti jika MySQL root Anda pakai password
+    private static final String PASSWORD = "1234";
 
     static {
         try {

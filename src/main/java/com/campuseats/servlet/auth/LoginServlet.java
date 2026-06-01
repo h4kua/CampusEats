@@ -58,7 +58,7 @@ public class LoginServlet extends HttpServlet {
             }
             redirectByRole(user.getRole(), req, resp);
         } catch (SQLException e) {
-            req.setAttribute("error", "Terjadi kesalahan sistem. Coba lagi nanti.");
+            req.setAttribute("error", "A system error occurred. Please try again.");
             req.getRequestDispatcher("/WEB-INF/views/auth/login.jsp").forward(req, resp);
         }
     }
