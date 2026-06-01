@@ -29,6 +29,24 @@ public class StallDAO {
         return stalls;
     }
 
+    /** Find the stall owned by a specific operator (used for operator dashboard). */
+    public Optional<Stall> findByOperatorId(int operatorId) throws SQLException {
+        String sql = """
+                SELECT s.*, u.full_name AS operator_name
+                FROM stalls s
+                JOIN users u ON s.operator_id = u.user_id
+                WHERE s.operator_id = ? AND s.is_active = TRUE
+                """;
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, operatorId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return Optional.of(mapRow(rs));
+            }
+        }
+        return Optional.empty();
+    }
+
     public Optional<Stall> findById(int stallId) throws SQLException {
         String sql = """
                 SELECT s.*, u.full_name AS operator_name

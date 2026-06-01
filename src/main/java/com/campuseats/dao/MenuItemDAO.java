@@ -55,6 +55,103 @@ public class MenuItemDAO {
         return items;
     }
 
+    /** All items for a stall (including unavailable) — for operator management view. */
+    public List<MenuItem> findAllByStall(int stallId) throws SQLException {
+        String sql = """
+                SELECT m.*, s.name AS stall_name
+                FROM menu_items m
+                JOIN stalls s ON m.stall_id = s.stall_id
+                WHERE m.stall_id = ?
+                ORDER BY m.category, m.name
+                """;
+        List<MenuItem> items = new ArrayList<>();
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, stallId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) items.add(mapRow(rs));
+            }
+        }
+        return items;
+    }
+
+    /** Find a specific item scoped to a stall — used for ownership-safe edit forms. */
+    public Optional<MenuItem> findByIdInStall(int itemId, int stallId) throws SQLException {
+        String sql = """
+                SELECT m.*, s.name AS stall_name
+                FROM menu_items m
+                JOIN stalls s ON m.stall_id = s.stall_id
+                WHERE m.item_id = ? AND m.stall_id = ?
+                """;
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, itemId);
+            ps.setInt(2, stallId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return Optional.of(mapRow(rs));
+            }
+        }
+        return Optional.empty();
+    }
+
+    public void insert(MenuItem item) throws SQLException {
+        String sql = """
+                INSERT INTO menu_items
+                    (stall_id, name, description, price, category,
+                     is_vegetarian, is_halal, is_spicy, is_available)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """;
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, item.getStallId());
+            ps.setString(2, item.getName());
+            ps.setString(3, item.getDescription());
+            ps.setBigDecimal(4, item.getPrice());
+            ps.setString(5, item.getCategory());
+            ps.setBoolean(6, item.isVegetarian());
+            ps.setBoolean(7, item.isHalal());
+            ps.setBoolean(8, item.isSpicy());
+            ps.setBoolean(9, item.isAvailable());
+            ps.executeUpdate();
+        }
+    }
+
+    /** Update menu item — scoped to stallId for ownership enforcement. */
+    public boolean update(MenuItem item, int stallId) throws SQLException {
+        String sql = """
+                UPDATE menu_items
+                SET name=?, description=?, price=?, category=?,
+                    is_vegetarian=?, is_halal=?, is_spicy=?, is_available=?
+                WHERE item_id=? AND stall_id=?
+                """;
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, item.getName());
+            ps.setString(2, item.getDescription());
+            ps.setBigDecimal(3, item.getPrice());
+            ps.setString(4, item.getCategory());
+            ps.setBoolean(5, item.isVegetarian());
+            ps.setBoolean(6, item.isHalal());
+            ps.setBoolean(7, item.isSpicy());
+            ps.setBoolean(8, item.isAvailable());
+            ps.setInt(9, item.getItemId());
+            ps.setInt(10, stallId);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    /** Toggle availability flag — scoped to stallId for ownership enforcement. */
+    public boolean setAvailability(int itemId, int stallId, boolean available) throws SQLException {
+        String sql = "UPDATE menu_items SET is_available=? WHERE item_id=? AND stall_id=?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setBoolean(1, available);
+            ps.setInt(2, itemId);
+            ps.setInt(3, stallId);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     public Optional<MenuItem> findById(int itemId) throws SQLException {
         String sql = """
                 SELECT m.*, s.name AS stall_name
