@@ -21,6 +21,8 @@
     <a class="navbar-brand fw-bold"
        href="${pageContext.request.contextPath}/operator/menu">CampusEats — Operator</a>
     <div class="d-flex align-items-center gap-3">
+        <a href="${pageContext.request.contextPath}/operator/report"
+           class="text-white text-decoration-none small">Laporan</a>
         <span class="text-white small">Halo, <strong>${sessionScope.userName}</strong></span>
         <a href="${pageContext.request.contextPath}/logout" class="btn btn-outline-light btn-sm">Keluar</a>
     </div>
