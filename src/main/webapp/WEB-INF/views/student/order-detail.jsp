@@ -90,7 +90,15 @@
                             &#xa5;${oi.price} &times; ${oi.quantity}
                         </div>
                     </div>
-                    <span class="price-tag">&#xa5;${oi.subtotal}</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="price-tag">&#xa5;${oi.subtotal}</span>
+                        <c:if test="${order.status == 'COLLECTED'}">
+                            <a href="${pageContext.request.contextPath}/student/review?itemId=${oi.itemId}"
+                               class="btn btn-outline-warning btn-sm" style="white-space:nowrap;">
+                                &#9733; Ulasan
+                            </a>
+                        </c:if>
+                    </div>
                 </div>
             </c:forEach>
         </div>

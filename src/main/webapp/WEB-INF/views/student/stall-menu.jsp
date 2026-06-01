@@ -149,15 +149,21 @@
                                     </c:choose>
                                 </div>
 
-                                <!-- Add to Cart (Module 3) -->
-                                <form method="post"
-                                      action="${pageContext.request.contextPath}/student/cart/add">
-                                    <input type="hidden" name="itemId"  value="${item.itemId}">
-                                    <input type="hidden" name="stallId" value="${stall.stallId}">
-                                    <button type="submit" class="btn btn-ce btn-sm w-100">
-                                        + Tambah ke Keranjang
-                                    </button>
-                                </form>
+                                <!-- Add to Cart + Review link -->
+                                <div class="d-flex gap-2">
+                                    <form method="post" class="flex-grow-1"
+                                          action="${pageContext.request.contextPath}/student/cart/add">
+                                        <input type="hidden" name="itemId"  value="${item.itemId}">
+                                        <input type="hidden" name="stallId" value="${stall.stallId}">
+                                        <button type="submit" class="btn btn-ce btn-sm w-100">
+                                            + Keranjang
+                                        </button>
+                                    </form>
+                                    <a href="${pageContext.request.contextPath}/student/review?itemId=${item.itemId}"
+                                       class="btn btn-outline-warning btn-sm" title="Lihat Ulasan">
+                                        &#9733;
+                                    </a>
+                                </div>
 
                             </div>
                         </div>
