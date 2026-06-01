@@ -1,0 +1,131 @@
+package com.campuseats.dao;
+
+import com.campuseats.config.DBUtil;
+import com.campuseats.model.Order;
+import com.campuseats.model.OrderItem;
+
+import java.math.BigDecimal;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class OrderDAO {
+
+    /**
+     * Insert a new order within the caller's transaction connection.
+     * Returns the generated order_id.
+     */
+    public int insert(Connection conn, int userId, int stallId,
+                      BigDecimal totalPrice, Timestamp pickupTime) throws SQLException {
+        String sql = """
+                INSERT INTO orders (user_id, stall_id, total_price, status, pickup_time)
+                VALUES (?, ?, ?, 'PENDING', ?)
+                """;
+        try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setInt(1, userId);
+            ps.setInt(2, stallId);
+            ps.setBigDecimal(3, totalPrice);
+            ps.setTimestamp(4, pickupTime); // nullable
+            ps.executeUpdate();
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        }
+        throw new SQLException("Gagal mendapatkan generated order_id.");
+    }
+
+    /** Insert one order line item within the caller's transaction connection. */
+    public void insertOrderItem(Connection conn, int orderId, int itemId,
+                                int quantity, BigDecimal price) throws SQLException {
+        String sql = "INSERT INTO order_items (order_id, item_id, quantity, price) VALUES (?, ?, ?, ?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, orderId);
+            ps.setInt(2, itemId);
+            ps.setInt(3, quantity);
+            ps.setBigDecimal(4, price);
+            ps.executeUpdate();
+        }
+    }
+
+    /** Order history for a student, newest first, without line items. */
+    public List<Order> findByUser(int userId) throws SQLException {
+        String sql = """
+                SELECT o.*, s.name AS stall_name
+                FROM orders o
+                JOIN stalls s ON o.stall_id = s.stall_id
+                WHERE o.user_id = ?
+                ORDER BY o.created_at DESC
+                """;
+        List<Order> orders = new ArrayList<>();
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) orders.add(mapOrderRow(rs));
+            }
+        }
+        return orders;
+    }
+
+    /** Fetch a single order with its line items. Scoped to userId for security. */
+    public Optional<Order> findByIdWithItems(int orderId, int userId) throws SQLException {
+        String orderSql = """
+                SELECT o.*, s.name AS stall_name
+                FROM orders o
+                JOIN stalls s ON o.stall_id = s.stall_id
+                WHERE o.order_id = ? AND o.user_id = ?
+                """;
+        String itemsSql = """
+                SELECT oi.*, m.name AS item_name
+                FROM order_items oi
+                JOIN menu_items m ON oi.item_id = m.item_id
+                WHERE oi.order_id = ?
+                """;
+        try (Connection conn = DBUtil.getConnection()) {
+            Order order = null;
+            try (PreparedStatement ps = conn.prepareStatement(orderSql)) {
+                ps.setInt(1, orderId);
+                ps.setInt(2, userId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) order = mapOrderRow(rs);
+                }
+            }
+            if (order == null) return Optional.empty();
+
+            List<OrderItem> items = new ArrayList<>();
+            try (PreparedStatement ps = conn.prepareStatement(itemsSql)) {
+                ps.setInt(1, orderId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) items.add(mapItemRow(rs));
+                }
+            }
+            order.setItems(items);
+            return Optional.of(order);
+        }
+    }
+
+    private Order mapOrderRow(ResultSet rs) throws SQLException {
+        Order o = new Order();
+        o.setOrderId(rs.getInt("order_id"));
+        o.setUserId(rs.getInt("user_id"));
+        o.setStallId(rs.getInt("stall_id"));
+        o.setStallName(rs.getString("stall_name"));
+        o.setTotalPrice(rs.getBigDecimal("total_price"));
+        o.setStatus(rs.getString("status"));
+        o.setPickupTime(rs.getTimestamp("pickup_time"));
+        o.setCreatedAt(rs.getTimestamp("created_at"));
+        return o;
+    }
+
+    private OrderItem mapItemRow(ResultSet rs) throws SQLException {
+        OrderItem oi = new OrderItem();
+        oi.setOrderItemId(rs.getInt("order_item_id"));
+        oi.setOrderId(rs.getInt("order_id"));
+        oi.setItemId(rs.getInt("item_id"));
+        oi.setItemName(rs.getString("item_name"));
+        oi.setQuantity(rs.getInt("quantity"));
+        oi.setPrice(rs.getBigDecimal("price"));
+        return oi;
+    }
+}
