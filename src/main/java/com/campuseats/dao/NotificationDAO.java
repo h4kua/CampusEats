@@ -50,6 +50,16 @@ public class NotificationDAO {
         }
     }
 
+    public void markRead(int notifId, int userId) throws SQLException {
+        String sql = "UPDATE notifications SET is_read = 1 WHERE notif_id = ? AND user_id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, notifId);
+            ps.setInt(2, userId);
+            ps.executeUpdate();
+        }
+    }
+
     public void markAllRead(int userId) throws SQLException {
         String sql = "UPDATE notifications SET is_read = 1 WHERE user_id = ?";
         try (Connection conn = DBUtil.getConnection();

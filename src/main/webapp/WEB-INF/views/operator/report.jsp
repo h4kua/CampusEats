@@ -2,11 +2,11 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laporan Penjualan - CampusEats</title>
+    <title>Sales Report - CampusEats</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body { background: #f4f6f9; }
@@ -28,11 +28,11 @@
         <a href="${pageContext.request.contextPath}/operator/dashboard"
            class="text-white text-decoration-none small">Dashboard</a>
         <a href="${pageContext.request.contextPath}/operator/menu"
-           class="text-white text-decoration-none small">Kelola Menu</a>
+           class="text-white text-decoration-none small">Manage Menu</a>
         <a href="${pageContext.request.contextPath}/operator/report"
-           class="text-white text-decoration-none small fw-semibold">Laporan</a>
-        <span class="text-white small">Halo, <strong>${sessionScope.userName}</strong></span>
-        <a href="${pageContext.request.contextPath}/logout" class="btn btn-outline-light btn-sm">Keluar</a>
+           class="text-white text-decoration-none small fw-semibold">Report</a>
+        <span class="text-white small">Hello, <strong>${sessionScope.userName}</strong></span>
+        <a href="${pageContext.request.contextPath}/logout" class="btn btn-outline-light btn-sm">Logout</a>
     </div>
 </nav>
 
@@ -44,7 +44,7 @@
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="fw-bold mb-0">&#x1F4CA; Laporan Penjualan</h4>
+            <h4 class="fw-bold mb-0">&#x1F4CA; Sales Report</h4>
             <div class="text-muted small">${stall.name}</div>
         </div>
 
@@ -54,10 +54,10 @@
                 <a href="${pageContext.request.contextPath}/operator/report?period=${p}"
                    class="btn btn-outline-secondary btn-sm period-btn ${period == p ? 'active' : ''}">
                     <c:choose>
-                        <c:when test="${p == 'today'}">Hari Ini</c:when>
-                        <c:when test="${p == 'week'}">7 Hari</c:when>
-                        <c:when test="${p == 'month'}">30 Hari</c:when>
-                        <c:otherwise>Semua</c:otherwise>
+                        <c:when test="${p == 'today'}">Today</c:when>
+                        <c:when test="${p == 'week'}">7 Days</c:when>
+                        <c:when test="${p == 'month'}">30 Days</c:when>
+                        <c:otherwise>All</c:otherwise>
                     </c:choose>
                 </a>
             </c:forEach>
@@ -71,7 +71,7 @@
                 <div class="card-body d-flex align-items-center gap-3">
                     <span class="kpi-icon">&#x1F6D2;</span>
                     <div>
-                        <div class="text-muted small">Total Pesanan</div>
+                        <div class="text-muted small">Total Orders</div>
                         <div class="fs-4 fw-bold">${totalOrders}</div>
                     </div>
                 </div>
@@ -82,7 +82,7 @@
                 <div class="card-body d-flex align-items-center gap-3">
                     <span class="kpi-icon">&#x1F4B0;</span>
                     <div>
-                        <div class="text-muted small">Total Pendapatan</div>
+                        <div class="text-muted small">Total Revenue</div>
                         <div class="fs-4 fw-bold" style="color:#1a8a4a;">
                             &#xa5;<fmt:formatNumber value="${totalRev}" pattern="#,##0.00"/>
                         </div>
@@ -95,7 +95,7 @@
                 <div class="card-body d-flex align-items-center gap-3">
                     <span class="kpi-icon">&#x1F4C8;</span>
                     <div>
-                        <div class="text-muted small">Rata-rata Nilai Pesanan</div>
+                        <div class="text-muted small">Avg. Order Value</div>
                         <div class="fs-4 fw-bold">
                             &#xa5;<fmt:formatNumber value="${avgOrder}" pattern="#,##0.00"/>
                         </div>
@@ -112,21 +112,21 @@
             <div class="card card-main shadow-sm h-100">
                 <div class="card-header bg-white fw-semibold"
                      style="border-radius:.75rem .75rem 0 0;">
-                    &#x1F3C6; Top 5 Menu Terlaris
+                    &#x1F3C6; Top 5 Best-Selling Items
                 </div>
                 <div class="card-body p-0">
                     <c:choose>
                         <c:when test="${empty topItems}">
-                            <div class="text-center py-4 text-muted">Belum ada data.</div>
+                            <div class="text-center py-4 text-muted">No data available.</div>
                         </c:when>
                         <c:otherwise>
                             <table class="table table-hover mb-0">
                                 <thead class="table-light">
                                     <tr>
                                         <th>#</th>
-                                        <th>Menu</th>
-                                        <th class="text-center">Qty Terjual</th>
-                                        <th class="text-end">Pendapatan</th>
+                                        <th>Item</th>
+                                        <th class="text-center">Qty Sold</th>
+                                        <th class="text-end">Revenue</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -153,20 +153,20 @@
             <div class="card card-main shadow-sm h-100">
                 <div class="card-header bg-white fw-semibold"
                      style="border-radius:.75rem .75rem 0 0;">
-                    &#x1F4C5; Pendapatan 7 Hari Terakhir
+                    &#x1F4C5; Revenue &ndash; Last 7 Days
                 </div>
                 <div class="card-body p-0">
                     <c:choose>
                         <c:when test="${empty dailyRev}">
-                            <div class="text-center py-4 text-muted">Belum ada data.</div>
+                            <div class="text-center py-4 text-muted">No data available.</div>
                         </c:when>
                         <c:otherwise>
                             <table class="table table-hover mb-0">
                                 <thead class="table-light">
                                     <tr>
-                                        <th>Tanggal</th>
-                                        <th class="text-center">Pesanan</th>
-                                        <th class="text-end">Pendapatan</th>
+                                        <th>Date</th>
+                                        <th class="text-center">Orders</th>
+                                        <th class="text-end">Revenue</th>
                                     </tr>
                                 </thead>
                                 <tbody>

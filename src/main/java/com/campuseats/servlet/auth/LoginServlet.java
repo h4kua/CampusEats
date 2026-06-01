@@ -45,9 +45,17 @@ public class LoginServlet extends HttpServlet {
                 return;
             }
             HttpSession session = req.getSession(true);
-            session.setAttribute("userId", user.getUserId());
+            session.setAttribute("userId",   user.getUserId());
             session.setAttribute("userRole", user.getRole());
             session.setAttribute("userName", user.getFullName());
+
+            // Remember Me — 7-day persistent cookie
+            if ("on".equals(req.getParameter("remember"))) {
+                Cookie cookie = new Cookie("rememberMeId", String.valueOf(user.getUserId()));
+                cookie.setMaxAge(7 * 24 * 60 * 60);
+                cookie.setPath(req.getContextPath().isEmpty() ? "/" : req.getContextPath());
+                resp.addCookie(cookie);
+            }
             redirectByRole(user.getRole(), req, resp);
         } catch (SQLException e) {
             req.setAttribute("error", "Terjadi kesalahan sistem. Coba lagi nanti.");

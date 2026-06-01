@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -27,12 +27,12 @@
 <nav class="navbar navbar-ce navbar-dark px-3">
     <a class="navbar-brand fw-bold" href="${pageContext.request.contextPath}/student/menu">CampusEats</a>
     <div class="d-flex align-items-center gap-3">
-        <span class="text-white small">Halo, <strong>${sessionScope.userName}</strong></span>
+        <span class="text-white small">Hello, <strong>${sessionScope.userName}</strong></span>
         <a href="${pageContext.request.contextPath}/student/notifications"
-           class="position-relative text-white text-decoration-none" title="Notifikasi">
+           class="position-relative text-white text-decoration-none" title="Notifications">
             &#x1F514;<c:if test="${notifCount > 0}"><sup class="badge bg-danger rounded-pill" style="font-size:.6rem;">${notifCount}</sup></c:if>
         </a>
-        <a href="${pageContext.request.contextPath}/logout" class="btn btn-outline-light btn-sm">Keluar</a>
+        <a href="${pageContext.request.contextPath}/logout" class="btn btn-outline-light btn-sm">Logout</a>
     </div>
 </nav>
 
@@ -43,7 +43,7 @@
         <ol class="breadcrumb">
             <li class="breadcrumb-item">
                 <a href="${pageContext.request.contextPath}/student/menu"
-                   class="text-decoration-none" style="color:#1a8a4a;">Semua Stall</a>
+                   class="text-decoration-none" style="color:#1a8a4a;">All Stalls</a>
             </li>
             <li class="breadcrumb-item active fw-semibold">${stall.name}</li>
         </ol>
@@ -56,7 +56,7 @@
             <p class="text-muted mb-0">
                 <c:choose>
                     <c:when test="${not empty stall.description}">${stall.description}</c:when>
-                    <c:otherwise>Tidak ada deskripsi.</c:otherwise>
+                    <c:otherwise>No description available.</c:otherwise>
                 </c:choose>
             </p>
         </div>
@@ -70,7 +70,7 @@
             <div class="row g-2 align-items-center">
                 <div class="col-md-4">
                     <input type="text" class="form-control" name="q" value="${q}"
-                           placeholder="Cari menu...">
+                           placeholder="Search menu&hellip;">
                 </div>
                 <div class="col-auto d-flex gap-3">
                     <div class="form-check mb-0">
@@ -85,7 +85,7 @@
                     </div>
                 </div>
                 <div class="col-auto ms-auto d-flex gap-2">
-                    <button type="submit" class="btn btn-ce">Cari</button>
+                    <button type="submit" class="btn btn-ce">Search</button>
                     <a href="${pageContext.request.contextPath}/student/menu?stallId=${stall.stallId}"
                        class="btn btn-outline-secondary">Reset</a>
                 </div>
@@ -97,13 +97,13 @@
     <c:choose>
         <c:when test="${empty items}">
             <div class="text-center py-5">
-                <p class="text-muted fs-5">Tidak ada menu yang sesuai.</p>
+                <p class="text-muted fs-5">No items match your search.</p>
                 <a href="${pageContext.request.contextPath}/student/menu?stallId=${stall.stallId}"
-                   class="btn btn-outline-success btn-sm mt-2">Tampilkan Semua Menu</a>
+                   class="btn btn-outline-success btn-sm mt-2">Show All</a>
             </div>
         </c:when>
         <c:otherwise>
-            <p class="text-muted small mb-3">${items.size()} item ditemukan</p>
+            <p class="text-muted small mb-3">${items.size()} items found</p>
             <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
                 <c:forEach var="item" items="${items}">
                     <div class="col">
@@ -136,7 +136,7 @@
                                         <span class="badge badge-halal ms-1">Halal</span>
                                     </c:if>
                                     <c:if test="${item.spicy}">
-                                        <span class="badge badge-spicy ms-1">Pedas</span>
+                                        <span class="badge badge-spicy ms-1">Spicy</span>
                                     </c:if>
                                 </div>
 
@@ -148,7 +148,7 @@
                                             <small class="text-muted">${item.avgRating}</small>
                                         </c:when>
                                         <c:otherwise>
-                                            <small class="text-muted">Belum ada rating</small>
+                                            <small class="text-muted">No rating yet</small>
                                         </c:otherwise>
                                     </c:choose>
                                 </div>
@@ -160,11 +160,11 @@
                                         <input type="hidden" name="itemId"  value="${item.itemId}">
                                         <input type="hidden" name="stallId" value="${stall.stallId}">
                                         <button type="submit" class="btn btn-ce btn-sm w-100">
-                                            + Keranjang
+                                            + Add to Cart
                                         </button>
                                     </form>
                                     <a href="${pageContext.request.contextPath}/student/review?itemId=${item.itemId}"
-                                       class="btn btn-outline-warning btn-sm" title="Lihat Ulasan">
+                                       class="btn btn-outline-warning btn-sm" title="View Reviews">
                                         &#9733;
                                     </a>
                                 </div>

@@ -26,6 +26,10 @@ public class NotificationService {
         return notifDAO.countUnread(userId);
     }
 
+    public void markRead(int notifId, int userId) throws SQLException {
+        notifDAO.markRead(notifId, userId);
+    }
+
     public void markAllRead(int userId) throws SQLException {
         notifDAO.markAllRead(userId);
     }

@@ -1,11 +1,11 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detail Pesanan #${order.orderId} - CampusEats</title>
+    <title>Order Detail #${order.orderId} - CampusEats</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body { background: #f4f6f9; }
@@ -20,13 +20,13 @@
     <a class="navbar-brand fw-bold" href="${pageContext.request.contextPath}/student/menu">CampusEats</a>
     <div class="d-flex align-items-center gap-3">
         <a href="${pageContext.request.contextPath}/student/orders"
-           class="text-white text-decoration-none small">Riwayat Pesanan</a>
-        <span class="text-white small">Halo, <strong>${sessionScope.userName}</strong></span>
+           class="text-white text-decoration-none small">Order History</a>
+        <span class="text-white small">Hello, <strong>${sessionScope.userName}</strong></span>
         <a href="${pageContext.request.contextPath}/student/notifications"
-           class="position-relative text-white text-decoration-none" title="Notifikasi">
+           class="position-relative text-white text-decoration-none" title="Notifications">
             &#x1F514;<c:if test="${notifCount > 0}"><sup class="badge bg-danger rounded-pill" style="font-size:.6rem;">${notifCount}</sup></c:if>
         </a>
-        <a href="${pageContext.request.contextPath}/logout" class="btn btn-outline-light btn-sm">Keluar</a>
+        <a href="${pageContext.request.contextPath}/logout" class="btn btn-outline-light btn-sm">Logout</a>
     </div>
 </nav>
 
@@ -36,9 +36,9 @@
         <ol class="breadcrumb">
             <li class="breadcrumb-item">
                 <a href="${pageContext.request.contextPath}/student/orders"
-                   class="text-decoration-none" style="color:#1a8a4a;">Riwayat Pesanan</a>
+                   class="text-decoration-none" style="color:#1a8a4a;">Order History</a>
             </li>
-            <li class="breadcrumb-item active">Pesanan #${order.orderId}</li>
+            <li class="breadcrumb-item active">Order #${order.orderId}</li>
         </ol>
     </nav>
 
@@ -47,11 +47,11 @@
         <div class="card-body">
             <div class="d-flex justify-content-between align-items-start">
                 <div>
-                    <h5 class="fw-bold mb-1">Pesanan #${order.orderId}</h5>
+                    <h5 class="fw-bold mb-1">Order #${order.orderId}</h5>
                     <div class="text-muted small">${order.stallName}</div>
                     <div class="text-muted small">${order.createdAt}</div>
                     <c:if test="${not empty order.pickupTime}">
-                        <div class="text-muted small">Ambil: ${order.pickupTime}</div>
+                        <div class="text-muted small">Pickup: ${order.pickupTime}</div>
                     </c:if>
                 </div>
                 <div>
@@ -83,7 +83,7 @@
     <!-- Line items -->
     <div class="card card-main shadow-sm mb-3">
         <div class="card-header bg-white fw-semibold"
-             style="border-radius:.75rem .75rem 0 0;">Item Pesanan</div>
+             style="border-radius:.75rem .75rem 0 0;">Order Items</div>
         <div class="card-body p-0">
             <c:forEach var="oi" items="${order.items}" varStatus="st">
                 <div class="d-flex justify-content-between align-items-center px-3 py-2
@@ -99,7 +99,7 @@
                         <c:if test="${order.status == 'COLLECTED'}">
                             <a href="${pageContext.request.contextPath}/student/review?itemId=${oi.itemId}"
                                class="btn btn-outline-warning btn-sm" style="white-space:nowrap;">
-                                &#9733; Ulasan
+                                &#9733; Review
                             </a>
                         </c:if>
                     </div>
@@ -114,7 +114,7 @@
     </div>
 
     <a href="${pageContext.request.contextPath}/student/orders"
-       class="btn btn-outline-secondary">&larr; Kembali ke Riwayat</a>
+       class="btn btn-outline-secondary">&larr; Back to Order History</a>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

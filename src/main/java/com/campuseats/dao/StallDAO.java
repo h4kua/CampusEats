@@ -47,6 +47,53 @@ public class StallDAO {
         return Optional.empty();
     }
 
+    /** All stalls (including inactive) for Admin Dashboard. */
+    public List<Stall> findAll() throws SQLException {
+        String sql = """
+                SELECT s.*, u.full_name AS operator_name
+                FROM stalls s
+                JOIN users u ON s.operator_id = u.user_id
+                ORDER BY s.name
+                """;
+        List<Stall> list = new ArrayList<>();
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) list.add(mapRow(rs));
+        }
+        return list;
+    }
+
+    public boolean setActive(int stallId, boolean active) throws SQLException {
+        String sql = "UPDATE stalls SET is_active = ? WHERE stall_id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setBoolean(1, active);
+            ps.setInt(2, stallId);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public void insert(Stall stall) throws SQLException {
+        String sql = "INSERT INTO stalls (operator_id, name, description, is_active) VALUES (?, ?, ?, TRUE)";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, stall.getOperatorId());
+            ps.setString(2, stall.getName());
+            ps.setString(3, stall.getDescription());
+            ps.executeUpdate();
+        }
+    }
+
+    public long countActive() throws SQLException {
+        String sql = "SELECT COUNT(*) FROM stalls WHERE is_active = TRUE";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            return rs.next() ? rs.getLong(1) : 0;
+        }
+    }
+
     public Optional<Stall> findById(int stallId) throws SQLException {
         String sql = """
                 SELECT s.*, u.full_name AS operator_name

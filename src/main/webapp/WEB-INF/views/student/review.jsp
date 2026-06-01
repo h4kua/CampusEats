@@ -1,11 +1,11 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ulasan: ${item.name} - CampusEats</title>
+    <title>Reviews: ${item.name} - CampusEats</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body { background: #f4f6f9; }
@@ -31,13 +31,13 @@
     <a class="navbar-brand fw-bold" href="${pageContext.request.contextPath}/student/menu">CampusEats</a>
     <div class="d-flex align-items-center gap-3">
         <a href="${pageContext.request.contextPath}/student/orders"
-           class="text-white text-decoration-none small">Pesanan Saya</a>
-        <span class="text-white small">Halo, <strong>${sessionScope.userName}</strong></span>
+           class="text-white text-decoration-none small">My Orders</a>
+        <span class="text-white small">Hello, <strong>${sessionScope.userName}</strong></span>
         <a href="${pageContext.request.contextPath}/student/notifications"
-           class="position-relative text-white text-decoration-none" title="Notifikasi">
+           class="position-relative text-white text-decoration-none" title="Notifications">
             &#x1F514;<c:if test="${notifCount > 0}"><sup class="badge bg-danger rounded-pill" style="font-size:.6rem;">${notifCount}</sup></c:if>
         </a>
-        <a href="${pageContext.request.contextPath}/logout" class="btn btn-outline-light btn-sm">Keluar</a>
+        <a href="${pageContext.request.contextPath}/logout" class="btn btn-outline-light btn-sm">Logout</a>
     </div>
 </nav>
 
@@ -49,7 +49,7 @@
                 <a href="${pageContext.request.contextPath}/student/menu"
                    style="color:#1a8a4a;" class="text-decoration-none">Menu</a>
             </li>
-            <li class="breadcrumb-item active">Ulasan: ${item.name}</li>
+            <li class="breadcrumb-item active">Reviews: ${item.name}</li>
         </ol>
     </nav>
 
@@ -67,9 +67,9 @@
                         <c:choose>
                             <c:when test="${item.avgRating > 0}">
                                 <span class="star-filled">&#9733;</span>
-                                ${item.avgRating} (${reviews.size()} ulasan)
+                                ${item.avgRating} (${reviews.size()} reviews)
                             </c:when>
-                            <c:otherwise>Belum ada ulasan</c:otherwise>
+                            <c:otherwise>No reviews yet</c:otherwise>
                         </c:choose>
                     </div>
                 </div>
@@ -94,12 +94,12 @@
     <!-- Review form card -->
     <div class="card card-main shadow-sm mb-4">
         <div class="card-header bg-white fw-semibold" style="border-radius:.75rem .75rem 0 0;">
-            Berikan Ulasan Anda
+            Leave a Review
         </div>
         <div class="card-body">
             <c:choose>
                 <c:when test="${hasReviewed}">
-                    <p class="text-muted mb-0">&#x2714; Anda sudah memberikan ulasan untuk menu ini.</p>
+                    <p class="text-muted mb-0">&#x2714; You have already reviewed this item.</p>
                 </c:when>
                 <c:when test="${canReview}">
                     <form method="post" action="${pageContext.request.contextPath}/student/review">
@@ -111,31 +111,31 @@
                             </label>
                             <%-- Stars rendered right-to-left; CSS :checked ~ label fills left side --%>
                             <div class="star-rating">
-                                <input type="radio" name="rating" id="s5" value="5"><label for="s5" title="5 bintang">&#9733;</label>
-                                <input type="radio" name="rating" id="s4" value="4"><label for="s4" title="4 bintang">&#9733;</label>
-                                <input type="radio" name="rating" id="s3" value="3" checked><label for="s3" title="3 bintang">&#9733;</label>
-                                <input type="radio" name="rating" id="s2" value="2"><label for="s2" title="2 bintang">&#9733;</label>
-                                <input type="radio" name="rating" id="s1" value="1"><label for="s1" title="1 bintang">&#9733;</label>
+                                <input type="radio" name="rating" id="s5" value="5"><label for="s5" title="5 stars">&#9733;</label>
+                                <input type="radio" name="rating" id="s4" value="4"><label for="s4" title="4 stars">&#9733;</label>
+                                <input type="radio" name="rating" id="s3" value="3" checked><label for="s3" title="3 stars">&#9733;</label>
+                                <input type="radio" name="rating" id="s2" value="2"><label for="s2" title="2 stars">&#9733;</label>
+                                <input type="radio" name="rating" id="s1" value="1"><label for="s1" title="1 stars">&#9733;</label>
                             </div>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label fw-semibold">
-                                Komentar <span class="text-muted fw-normal">(opsional)</span>
+                                Comment <span class="text-muted fw-normal">(optional)</span>
                             </label>
                             <textarea class="form-control" name="comment" rows="3"
-                                      placeholder="Bagikan pengalaman Anda..."></textarea>
+                                      placeholder="Share your experience&hellip;"></textarea>
                         </div>
 
-                        <button type="submit" class="btn btn-ce">Kirim Ulasan</button>
+                        <button type="submit" class="btn btn-ce">Submit Review</button>
                     </form>
                 </c:when>
                 <c:otherwise>
                     <p class="text-muted mb-0">
-                        &#x26A0;&#xFE0F; Ulasan hanya bisa diberikan setelah pesanan berstatus
+                        &#x26A0;&#xFE0F; Reviews can only be submitted after your order status is
                         <strong>COLLECTED</strong>.
                         <a href="${pageContext.request.contextPath}/student/orders"
-                           style="color:#1a8a4a;">Lihat pesanan saya</a>
+                           style="color:#1a8a4a;">View my orders</a>
                     </p>
                 </c:otherwise>
             </c:choose>
@@ -143,12 +143,12 @@
     </div>
 
     <!-- Existing reviews list -->
-    <h6 class="fw-bold mb-3">${reviews.size()} Ulasan</h6>
+    <h6 class="fw-bold mb-3">${reviews.size()} Reviews</h6>
 
     <c:choose>
         <c:when test="${empty reviews}">
             <div class="text-center py-4 text-muted">
-                Belum ada ulasan untuk menu ini. Jadilah yang pertama!
+                No reviews yet. Be the first!
             </div>
         </c:when>
         <c:otherwise>

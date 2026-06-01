@@ -24,14 +24,17 @@ public class AuthService {
     }
 
     public boolean register(String fullName, String email, String password) throws SQLException {
-        if (userDAO.emailExists(email)) {
-            return false;
-        }
+        return registerWithRole(fullName, email, password, "STUDENT");
+    }
+
+    public boolean registerWithRole(String fullName, String email, String password, String role)
+            throws SQLException {
+        if (userDAO.emailExists(email)) return false;
         User user = new User();
         user.setFullName(fullName);
         user.setEmail(email);
         user.setPassword(BCrypt.hashpw(password, BCrypt.gensalt()));
-        user.setRole("STUDENT");
+        user.setRole(role);
         userDAO.insert(user);
         return true;
     }

@@ -1,11 +1,11 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${not empty editItem ? 'Edit' : 'Tambah'} Menu - CampusEats</title>
+    <title>${not empty editItem ? 'Edit' : 'Add'} Menu Item - CampusEats</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body { background: #f4f6f9; }
@@ -22,9 +22,9 @@
        href="${pageContext.request.contextPath}/operator/menu">CampusEats — Operator</a>
     <div class="d-flex align-items-center gap-3">
         <a href="${pageContext.request.contextPath}/operator/report"
-           class="text-white text-decoration-none small">Laporan</a>
-        <span class="text-white small">Halo, <strong>${sessionScope.userName}</strong></span>
-        <a href="${pageContext.request.contextPath}/logout" class="btn btn-outline-light btn-sm">Keluar</a>
+           class="text-white text-decoration-none small">Report</a>
+        <span class="text-white small">Hello, <strong>${sessionScope.userName}</strong></span>
+        <a href="${pageContext.request.contextPath}/logout" class="btn btn-outline-light btn-sm">Logout</a>
     </div>
 </nav>
 
@@ -34,10 +34,10 @@
         <ol class="breadcrumb">
             <li class="breadcrumb-item">
                 <a href="${pageContext.request.contextPath}/operator/menu"
-                   class="text-decoration-none" style="color:#1a8a4a;">Kelola Menu</a>
+                   class="text-decoration-none" style="color:#1a8a4a;">Menu Management</a>
             </li>
             <li class="breadcrumb-item active">
-                ${not empty editItem ? 'Edit Item' : 'Tambah Item Baru'}
+                ${not empty editItem ? 'Edit Item' : 'Add New Item'}
             </li>
         </ol>
     </nav>
@@ -49,7 +49,7 @@
     <div class="card card-main shadow-sm">
         <div class="card-header bg-white fw-semibold"
              style="border-radius:.75rem .75rem 0 0;">
-            ${not empty editItem ? 'Edit Menu Item' : 'Tambah Menu Item Baru'}
+            ${not empty editItem ? 'Edit Menu Item' : 'Add New Menu Item'}
         </div>
         <div class="card-body">
             <form method="post" action="${pageContext.request.contextPath}/operator/menu/item">
@@ -59,14 +59,14 @@
 
                 <div class="mb-3">
                     <label class="form-label fw-semibold">
-                        Nama Menu <span class="text-danger">*</span>
+                        Item Name <span class="text-danger">*</span>
                     </label>
                     <input type="text" class="form-control" name="name" required
                            value="${not empty editItem ? editItem.name : ''}">
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Deskripsi</label>
+                    <label class="form-label fw-semibold">Description</label>
                     <textarea class="form-control" name="description"
                               rows="2">${not empty editItem ? editItem.description : ''}</textarea>
                 </div>
@@ -74,22 +74,22 @@
                 <div class="row g-3 mb-3">
                     <div class="col-6">
                         <label class="form-label fw-semibold">
-                            Harga (¥) <span class="text-danger">*</span>
+                            Price (¥) <span class="text-danger">*</span>
                         </label>
                         <input type="number" class="form-control" name="price"
                                step="0.01" min="0" required
                                value="${not empty editItem ? editItem.price : ''}">
                     </div>
                     <div class="col-6">
-                        <label class="form-label fw-semibold">Kategori</label>
+                        <label class="form-label fw-semibold">Category</label>
                         <input type="text" class="form-control" name="category"
-                               placeholder="mis. Makanan, Minuman"
+                               placeholder="e.g. Food, Drinks"
                                value="${not empty editItem ? editItem.category : ''}">
                     </div>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Label Dietary</label>
+                    <label class="form-label fw-semibold">Dietary Labels</label>
                     <div class="d-flex gap-4 flex-wrap">
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox"
@@ -107,7 +107,7 @@
                             <input class="form-check-input" type="checkbox"
                                    name="spicy" id="spicy"
                                    ${(not empty editItem && editItem.spicy) ? 'checked' : ''}>
-                            <label class="form-check-label" for="spicy">Pedas</label>
+                            <label class="form-check-label" for="spicy">Spicy</label>
                         </div>
                     </div>
                 </div>
@@ -119,7 +119,7 @@
                                    name="available" id="avail"
                                    ${editItem.available ? 'checked' : ''}>
                             <label class="form-check-label" for="avail">
-                                Tersedia (tampil di menu mahasiswa)
+                                Available (visible to students)
                             </label>
                         </div>
                     </div>
@@ -127,10 +127,10 @@
 
                 <div class="d-flex gap-2 mt-4">
                     <button type="submit" class="btn btn-ce">
-                        ${not empty editItem ? 'Simpan Perubahan' : 'Tambah Menu'}
+                        ${not empty editItem ? 'Save Changes' : 'Add Item'}
                     </button>
                     <a href="${pageContext.request.contextPath}/operator/menu"
-                       class="btn btn-outline-secondary">Batal</a>
+                       class="btn btn-outline-secondary">Cancel</a>
                 </div>
             </form>
         </div>

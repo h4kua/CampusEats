@@ -105,6 +105,20 @@ public class OrderDAO {
         }
     }
 
+    /** Cancel a PENDING order. Only the owning student can cancel. */
+    public boolean cancelOrder(int orderId, int userId) throws SQLException {
+        String sql = """
+                UPDATE orders SET status = 'CANCELLED'
+                WHERE order_id = ? AND user_id = ? AND status = 'PENDING'
+                """;
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, orderId);
+            ps.setInt(2, userId);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     private Order mapOrderRow(ResultSet rs) throws SQLException {
         Order o = new Order();
         o.setOrderId(rs.getInt("order_id"));

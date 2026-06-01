@@ -19,9 +19,14 @@ public class LogoutServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         HttpSession session = req.getSession(false);
-        if (session != null) {
-            session.invalidate();
-        }
+        if (session != null) session.invalidate();
+
+        // Clear Remember Me cookie
+        Cookie cookie = new Cookie("rememberMeId", "");
+        cookie.setMaxAge(0);
+        cookie.setPath(req.getContextPath().isEmpty() ? "/" : req.getContextPath());
+        resp.addCookie(cookie);
+
         resp.sendRedirect(req.getContextPath() + "/login");
     }
 }
