@@ -3,6 +3,7 @@ package com.campuseats.servlet.student;
 import com.campuseats.model.MenuItem;
 import com.campuseats.model.Stall;
 import com.campuseats.service.MenuService;
+import com.campuseats.service.OrderService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
@@ -15,7 +16,8 @@ import java.util.Optional;
 @WebServlet("/student/menu")
 public class StudentMenuServlet extends HttpServlet {
 
-    private final MenuService menuService = new MenuService();
+    private final MenuService  menuService  = new MenuService();
+    private final OrderService orderService = new OrderService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -38,6 +40,14 @@ public class StudentMenuServlet extends HttpServlet {
             throws SQLException, ServletException, IOException {
         List<Stall> stalls = menuService.getAllStalls();
         req.setAttribute("stalls", stalls);
+
+        int userId = (int) req.getSession().getAttribute("userId");
+        try {
+            req.setAttribute("activeOrders", orderService.getActiveOrders(userId));
+        } catch (SQLException ignored) {
+            // non-critical — stall list still renders without active orders
+        }
+
         req.getRequestDispatcher("/WEB-INF/views/student/stalls.jsp").forward(req, resp);
     }
 

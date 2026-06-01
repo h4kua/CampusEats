@@ -66,6 +66,10 @@ public class OrderService {
         return orderDAO.findByUser(userId);
     }
 
+    public List<Order> getActiveOrders(int userId) throws SQLException {
+        return orderDAO.findActiveByUser(userId);
+    }
+
     public Optional<Order> getOrderDetail(int orderId, int userId) throws SQLException {
         return orderDAO.findByIdWithItems(orderId, userId);
     }

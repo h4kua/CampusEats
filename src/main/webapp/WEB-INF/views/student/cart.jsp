@@ -22,8 +22,11 @@
 <nav class="navbar navbar-ce navbar-dark px-3">
     <a class="navbar-brand fw-bold" href="${pageContext.request.contextPath}/student/menu">CampusEats</a>
     <div class="d-flex align-items-center gap-3">
+        <a href="${pageContext.request.contextPath}/student/menu"
+           class="text-white text-decoration-none small">Home</a>
         <a href="${pageContext.request.contextPath}/student/orders"
            class="text-white text-decoration-none small">My Orders</a>
+        <span class="text-white small fw-semibold">Cart</span>
         <span class="text-white small">Hello, <strong>${sessionScope.userName}</strong></span>
         <a href="${pageContext.request.contextPath}/student/notifications"
            class="position-relative text-white text-decoration-none" title="Notifications">
@@ -121,9 +124,10 @@
                         <div class="mb-3">
                             <label class="form-label fw-semibold">
                                 Pickup Time
-                                <span class="text-muted small fw-normal">(optional)</span>
+                                <span class="text-muted small fw-normal">(optional — today's date will be used)</span>
                             </label>
-                            <input type="datetime-local" class="form-control" name="pickupTime">
+                            <input type="time" class="form-control" name="pickupTime"
+                                   style="max-width:180px;">
                         </div>
                         <div class="d-grid">
                             <button type="submit" class="btn btn-ce btn-lg">Checkout</button>

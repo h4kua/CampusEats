@@ -76,6 +76,28 @@ public class UserDAO {
         return list;
     }
 
+    public boolean update(int userId, String fullName, String email, String role)
+            throws SQLException {
+        String sql = "UPDATE users SET full_name=?, email=?, role=? WHERE user_id=?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, fullName);
+            ps.setString(2, email);
+            ps.setString(3, role);
+            ps.setInt(4, userId);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean delete(int userId) throws SQLException {
+        String sql = "DELETE FROM users WHERE user_id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     public boolean setActive(int userId, boolean active) throws SQLException {
         String sql = "UPDATE users SET is_active = ? WHERE user_id = ?";
         try (Connection conn = DBUtil.getConnection();

@@ -18,9 +18,12 @@
 <body>
 
 <nav class="navbar navbar-ce navbar-dark px-3">
-    <a class="navbar-brand fw-bold"
-       href="${pageContext.request.contextPath}/operator/menu">CampusEats — Operator</a>
+    <a class="navbar-brand fw-bold" href="${pageContext.request.contextPath}/operator/dashboard">CampusEats — Operator</a>
     <div class="d-flex align-items-center gap-3">
+        <a href="${pageContext.request.contextPath}/operator/dashboard"
+           class="text-white text-decoration-none small">Dashboard</a>
+        <a href="${pageContext.request.contextPath}/operator/menu"
+           class="text-white text-decoration-none small fw-semibold">Manage Menu</a>
         <a href="${pageContext.request.contextPath}/operator/report"
            class="text-white text-decoration-none small">Report</a>
         <span class="text-white small">Hello, <strong>${sessionScope.userName}</strong></span>

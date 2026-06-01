@@ -140,6 +140,17 @@ public class MenuItemDAO {
         }
     }
 
+    /** Delete a menu item — scoped to stallId for ownership enforcement. */
+    public boolean delete(int itemId, int stallId) throws SQLException {
+        String sql = "DELETE FROM menu_items WHERE item_id = ? AND stall_id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, itemId);
+            ps.setInt(2, stallId);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     /** Toggle availability flag — scoped to stallId for ownership enforcement. */
     public boolean setAvailability(int itemId, int stallId, boolean available) throws SQLException {
         String sql = "UPDATE menu_items SET is_available=? WHERE item_id=? AND stall_id=?";

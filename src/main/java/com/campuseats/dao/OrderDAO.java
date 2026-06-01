@@ -105,6 +105,27 @@ public class OrderDAO {
         }
     }
 
+    /** Active orders (not COLLECTED or CANCELLED) for a student, newest first. */
+    public List<Order> findActiveByUser(int userId) throws SQLException {
+        String sql = """
+                SELECT o.*, s.name AS stall_name
+                FROM orders o
+                JOIN stalls s ON o.stall_id = s.stall_id
+                WHERE o.user_id = ?
+                  AND o.status NOT IN ('COLLECTED', 'CANCELLED')
+                ORDER BY o.created_at DESC
+                """;
+        List<Order> orders = new ArrayList<>();
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) orders.add(mapOrderRow(rs));
+            }
+        }
+        return orders;
+    }
+
     /** Cancel a PENDING order. Only the owning student can cancel. */
     public boolean cancelOrder(int orderId, int userId) throws SQLException {
         String sql = """

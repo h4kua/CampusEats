@@ -19,13 +19,14 @@
 <nav class="navbar navbar-ce navbar-dark px-3">
     <a class="navbar-brand fw-bold" href="${pageContext.request.contextPath}/student/menu">CampusEats</a>
     <div class="d-flex align-items-center gap-3">
+        <a href="${pageContext.request.contextPath}/student/menu"
+           class="text-white text-decoration-none small">Home</a>
         <a href="${pageContext.request.contextPath}/student/orders"
            class="text-white text-decoration-none small">My Orders</a>
-        <a href="${pageContext.request.contextPath}/student/notifications"
-           class="position-relative text-white text-decoration-none" title="Notifications">
-            &#x1F514;
-        </a>
+        <a href="${pageContext.request.contextPath}/student/cart"
+           class="text-white text-decoration-none small">Cart</a>
         <span class="text-white small">Hello, <strong>${sessionScope.userName}</strong></span>
+        <span class="text-white text-decoration-none fw-semibold" title="Notifications">&#x1F514;</span>
         <a href="${pageContext.request.contextPath}/logout" class="btn btn-outline-light btn-sm">Logout</a>
     </div>
 </nav>
@@ -35,12 +36,17 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h5 class="fw-bold mb-0">&#x1F514; Notifications</h5>
         <c:if test="${not empty notifications}">
-            <form method="post" action="${pageContext.request.contextPath}/student/notifications">
-                <input type="hidden" name="action" value="readAll">
-                <button type="submit" class="btn btn-outline-secondary btn-sm">
-                    Mark all as read
-                </button>
-            </form>
+            <div class="d-flex gap-2">
+                <form method="post" action="${pageContext.request.contextPath}/student/notifications">
+                    <input type="hidden" name="action" value="readAll">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">Mark all as read</button>
+                </form>
+                <form method="post" action="${pageContext.request.contextPath}/student/notifications"
+                      onsubmit="return confirm('Delete all notifications?')">
+                    <input type="hidden" name="action" value="deleteAll">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">&#x1F5D1; Delete all</button>
+                </form>
+            </div>
         </c:if>
     </div>
 
@@ -79,6 +85,13 @@
                                                     title="Mark as read">&#x2714;</button>
                                         </form>
                                     </c:if>
+                                    <form method="post"
+                                          action="${pageContext.request.contextPath}/student/notifications">
+                                        <input type="hidden" name="action"  value="delete">
+                                        <input type="hidden" name="notifId" value="${n.notifId}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                title="Delete">&#x1F5D1;</button>
+                                    </form>
                                 </div>
                             </div>
                         </div>

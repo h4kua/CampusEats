@@ -40,7 +40,8 @@ public class AdminUserServlet extends HttpServlet {
                         req.getSession().setAttribute("flashError", "All fields are required.");
                         break;
                     }
-                    if (!java.util.Set.of("OPERATOR", "ADMIN").contains(role)) role = "OPERATOR";
+                    if (!java.util.Set.of("OPERATOR", "ADMIN", "STUDENT").contains(role))
+                        role = "OPERATOR";
 
                     if (userDAO.emailExists(email)) {
                         req.getSession().setAttribute("flashError", "Email already registered.");
@@ -50,6 +51,25 @@ public class AdminUserServlet extends HttpServlet {
                     req.getSession().setAttribute("flashMsg",
                         created ? role + " account created for " + email + "."
                                 : "Failed to create account.");
+                }
+                case "update" -> {
+                    int    userId   = Integer.parseInt(req.getParameter("userId"));
+                    String name     = req.getParameter("fullName");
+                    String email    = req.getParameter("email");
+                    String role     = req.getParameter("role");
+                    if (name == null || name.isBlank() || email == null || email.isBlank()) {
+                        req.getSession().setAttribute("flashError", "Name and email are required.");
+                        break;
+                    }
+                    if (!java.util.Set.of("OPERATOR", "ADMIN", "STUDENT").contains(role))
+                        role = "STUDENT";
+                    userDAO.update(userId, name.trim(), email.trim(), role);
+                    req.getSession().setAttribute("flashMsg", "User #" + userId + " updated.");
+                }
+                case "delete" -> {
+                    int userId = Integer.parseInt(req.getParameter("userId"));
+                    userDAO.delete(userId);
+                    req.getSession().setAttribute("flashMsg", "User #" + userId + " deleted.");
                 }
             }
         } catch (SQLException | NumberFormatException e) {

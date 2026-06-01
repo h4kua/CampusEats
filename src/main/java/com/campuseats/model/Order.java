@@ -2,6 +2,7 @@ package com.campuseats.model;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Order {
@@ -14,7 +15,7 @@ public class Order {
     private String status; // PENDING, CONFIRMED, PREPARING, READY, COLLECTED, CANCELLED
     private Timestamp pickupTime;
     private Timestamp createdAt;
-    private List<OrderItem> items;
+    private List<OrderItem> items = new ArrayList<>();
 
     public Order() {}
 

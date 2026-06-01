@@ -20,10 +20,11 @@
 <body>
 
 <nav class="navbar navbar-ce navbar-dark px-3">
-    <span class="navbar-brand fw-bold">CampusEats — Admin</span>
+    <a class="navbar-brand fw-bold" href="${pageContext.request.contextPath}/admin/dashboard">CampusEats — Admin</a>
     <div class="d-flex align-items-center gap-3">
-        <a href="http://localhost:8081/report" target="_blank"
-           class="text-white text-decoration-none small">&#x1F4CA; Sales Report</a>
+        <span class="text-white small fw-semibold">Dashboard</span>
+        <a href="${pageContext.request.contextPath}/admin/report"
+           class="text-white text-decoration-none small">Sales Report</a>
         <span class="text-white small">Hello, <strong>${sessionScope.userName}</strong></span>
         <a href="${pageContext.request.contextPath}/logout" class="btn btn-outline-light btn-sm">Logout</a>
     </div>
@@ -131,16 +132,27 @@
                                         </c:choose>
                                     </td>
                                     <td>
-                                        <form method="post"
-                                              action="${pageContext.request.contextPath}/admin/stall">
-                                            <input type="hidden" name="action"  value="toggle">
-                                            <input type="hidden" name="stallId" value="${s.stallId}">
-                                            <input type="hidden" name="active"  value="${!s.active}">
-                                            <button type="submit"
-                                                    class="btn btn-sm ${s.active ? 'btn-outline-danger' : 'btn-outline-success'}">
-                                                ${s.active ? 'Deactivate' : 'Activate'}
+                                        <div class="d-flex gap-1 flex-wrap">
+                                            <button class="btn btn-sm btn-outline-primary"
+                                                    onclick="openEditStall(${s.stallId},'${s.name}','${s.description}',${s.operatorId})">
+                                                Edit
                                             </button>
-                                        </form>
+                                            <form method="post" action="${pageContext.request.contextPath}/admin/stall">
+                                                <input type="hidden" name="action"  value="toggle">
+                                                <input type="hidden" name="stallId" value="${s.stallId}">
+                                                <input type="hidden" name="active"  value="${!s.active}">
+                                                <button type="submit"
+                                                        class="btn btn-sm ${s.active ? 'btn-outline-warning' : 'btn-outline-success'}">
+                                                    ${s.active ? 'Deactivate' : 'Activate'}
+                                                </button>
+                                            </form>
+                                            <form method="post" action="${pageContext.request.contextPath}/admin/stall"
+                                                  onsubmit="return confirm('Delete stall ${s.name}? This cannot be undone.')">
+                                                <input type="hidden" name="action"  value="delete">
+                                                <input type="hidden" name="stallId" value="${s.stallId}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             </c:forEach>
@@ -194,16 +206,27 @@
                                         </c:choose>
                                     </td>
                                     <td>
-                                        <form method="post"
-                                              action="${pageContext.request.contextPath}/admin/user">
-                                            <input type="hidden" name="action" value="toggle">
-                                            <input type="hidden" name="userId" value="${u.userId}">
-                                            <input type="hidden" name="active" value="${!u.active}">
-                                            <button type="submit"
-                                                    class="btn btn-sm ${u.active ? 'btn-outline-danger' : 'btn-outline-success'}">
-                                                ${u.active ? 'Suspend' : 'Restore'}
+                                        <div class="d-flex gap-1 flex-wrap">
+                                            <button class="btn btn-sm btn-outline-primary"
+                                                    onclick="openEditUser(${u.userId},'${u.fullName}','${u.email}','${u.role}')">
+                                                Edit
                                             </button>
-                                        </form>
+                                            <form method="post" action="${pageContext.request.contextPath}/admin/user">
+                                                <input type="hidden" name="action" value="toggle">
+                                                <input type="hidden" name="userId" value="${u.userId}">
+                                                <input type="hidden" name="active" value="${!u.active}">
+                                                <button type="submit"
+                                                        class="btn btn-sm ${u.active ? 'btn-outline-warning' : 'btn-outline-success'}">
+                                                    ${u.active ? 'Suspend' : 'Restore'}
+                                                </button>
+                                            </form>
+                                            <form method="post" action="${pageContext.request.contextPath}/admin/user"
+                                                  onsubmit="return confirm('Delete user ${u.fullName}?')">
+                                                <input type="hidden" name="action" value="delete">
+                                                <input type="hidden" name="userId" value="${u.userId}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                                 </c:if>
@@ -295,6 +318,98 @@
     </div>
 </div>
 
+<!-- Edit Stall Modal -->
+<div class="modal fade" id="editStallModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="${pageContext.request.contextPath}/admin/stall">
+                <input type="hidden" name="action"  value="update">
+                <input type="hidden" name="stallId" id="editStallId">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Stall</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Stall Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="name" id="editStallName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Description</label>
+                        <textarea class="form-control" name="description" id="editStallDesc" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Assign Operator <span class="text-danger">*</span></label>
+                        <select class="form-select" name="operatorId" id="editStallOp" required>
+                            <c:forEach var="op" items="${operators}">
+                                <option value="${op.userId}">${op.fullName} (${op.email})</option>
+                            </c:forEach>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-ce">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit User Modal -->
+<div class="modal fade" id="editUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="${pageContext.request.contextPath}/admin/user">
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="userId" id="editUserId">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit User</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="fullName" id="editUserName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                        <input type="email" class="form-control" name="email" id="editUserEmail" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Role</label>
+                        <select class="form-select" name="role" id="editUserRole">
+                            <option value="STUDENT">Student</option>
+                            <option value="OPERATOR">Stall Operator</option>
+                            <option value="ADMIN">Administrator</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-ce">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function openEditStall(id, name, desc, opId) {
+    document.getElementById('editStallId').value   = id;
+    document.getElementById('editStallName').value = name;
+    document.getElementById('editStallDesc').value = desc;
+    document.getElementById('editStallOp').value   = opId;
+    new bootstrap.Modal(document.getElementById('editStallModal')).show();
+}
+function openEditUser(id, name, email, role) {
+    document.getElementById('editUserId').value    = id;
+    document.getElementById('editUserName').value  = name;
+    document.getElementById('editUserEmail').value = email;
+    document.getElementById('editUserRole').value  = role;
+    new bootstrap.Modal(document.getElementById('editUserModal')).show();
+}
+</script>
 </body>
 </html>

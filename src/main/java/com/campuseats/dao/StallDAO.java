@@ -85,6 +85,28 @@ public class StallDAO {
         }
     }
 
+    public boolean update(int stallId, String name, String description, int operatorId)
+            throws SQLException {
+        String sql = "UPDATE stalls SET name=?, description=?, operator_id=? WHERE stall_id=?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, name);
+            ps.setString(2, description);
+            ps.setInt(3, operatorId);
+            ps.setInt(4, stallId);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean delete(int stallId) throws SQLException {
+        String sql = "DELETE FROM stalls WHERE stall_id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, stallId);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     public long countActive() throws SQLException {
         String sql = "SELECT COUNT(*) FROM stalls WHERE is_active = TRUE";
         try (Connection conn = DBUtil.getConnection();

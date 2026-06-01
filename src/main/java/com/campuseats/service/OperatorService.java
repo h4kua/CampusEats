@@ -35,6 +35,10 @@ public class OperatorService {
         return orderDAO.findByStallOrdered(stallId);
     }
 
+    public List<Order> getOrdersWithItems(int stallId) throws SQLException {
+        return orderDAO.findByStallOrderedWithItems(stallId);
+    }
+
     /**
      * Advance an order to newStatus. Only validated statuses are accepted.
      * Ownership is enforced by scoping the UPDATE to stallId.
@@ -110,5 +114,9 @@ public class OperatorService {
     public boolean toggleAvailability(int itemId, int stallId, boolean available)
             throws SQLException {
         return menuItemDAO.setAvailability(itemId, stallId, available);
+    }
+
+    public boolean deleteMenuItem(int itemId, int stallId) throws SQLException {
+        return menuItemDAO.delete(itemId, stallId);
     }
 }

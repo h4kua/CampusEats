@@ -36,11 +36,17 @@ public class NotificationServlet extends HttpServlet {
         int userId = (int) req.getSession().getAttribute("userId");
         String action = req.getParameter("action");
         try {
-            if ("readAll".equals(action)) {
-                notifSvc.markAllRead(userId);
-            } else if ("read".equals(action)) {
-                int notifId = Integer.parseInt(req.getParameter("notifId"));
-                notifSvc.markRead(notifId, userId);
+            switch (action == null ? "" : action) {
+                case "readAll"   -> notifSvc.markAllRead(userId);
+                case "deleteAll" -> notifSvc.deleteAll(userId);
+                case "read"   -> {
+                    int id = Integer.parseInt(req.getParameter("notifId"));
+                    notifSvc.markRead(id, userId);
+                }
+                case "delete" -> {
+                    int id = Integer.parseInt(req.getParameter("notifId"));
+                    notifSvc.delete(id, userId);
+                }
             }
         } catch (Exception ignored) {}
         resp.sendRedirect(req.getContextPath() + "/student/notifications");

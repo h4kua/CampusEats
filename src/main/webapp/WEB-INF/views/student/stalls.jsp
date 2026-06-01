@@ -28,6 +28,11 @@
 <nav class="navbar navbar-ce navbar-dark px-3">
     <a class="navbar-brand fw-bold" href="${pageContext.request.contextPath}/student/menu">CampusEats</a>
     <div class="d-flex align-items-center gap-3">
+        <span class="text-white small fw-semibold">Home</span>
+        <a href="${pageContext.request.contextPath}/student/orders"
+           class="text-white text-decoration-none small">My Orders</a>
+        <a href="${pageContext.request.contextPath}/student/cart"
+           class="text-white text-decoration-none small">Cart</a>
         <span class="text-white small">Hello, <strong>${sessionScope.userName}</strong></span>
         <a href="${pageContext.request.contextPath}/student/notifications"
            class="position-relative text-white text-decoration-none" title="Notifications">
@@ -38,6 +43,53 @@
 </nav>
 
 <div class="container py-4">
+
+    <%-- Active orders banner --%>
+    <c:if test="${not empty activeOrders}">
+        <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0">&#x23F3; Active Orders</h6>
+                <a href="${pageContext.request.contextPath}/student/orders"
+                   class="btn btn-outline-success btn-sm">View All Orders &rarr;</a>
+            </div>
+            <div class="d-flex flex-column gap-2">
+                <c:forEach var="ao" items="${activeOrders}">
+                    <div class="card shadow-sm active-order-card"
+                         style="border-left:4px solid #1a8a4a;border-radius:.65rem;">
+                        <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div>
+                                <span class="fw-bold">Order #${ao.orderId}</span>
+                                <span class="text-muted ms-2 small">${ao.stallName}</span>
+                                <span class="text-muted ms-2 small">${ao.createdAt}</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <c:choose>
+                                    <c:when test="${ao.status == 'PENDING'}">
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    </c:when>
+                                    <c:when test="${ao.status == 'CONFIRMED'}">
+                                        <span class="badge bg-primary">Confirmed</span>
+                                    </c:when>
+                                    <c:when test="${ao.status == 'PREPARING'}">
+                                        <span class="badge bg-info text-dark">Preparing</span>
+                                    </c:when>
+                                    <c:when test="${ao.status == 'READY'}">
+                                        <span class="badge bg-success">Ready &#x2714;</span>
+                                    </c:when>
+                                </c:choose>
+                                <a href="${pageContext.request.contextPath}/student/orders?orderId=${ao.orderId}"
+                                   class="btn btn-outline-secondary btn-sm">Detail</a>
+                                <button type="button" class="btn-close btn-close-sm"
+                                        onclick="this.closest('.active-order-card').remove()"
+                                        title="Dismiss"></button>
+                            </div>
+                        </div>
+                    </div>
+                </c:forEach>
+            </div>
+        </div>
+    </c:if>
+
     <div class="mb-4">
         <h4 class="fw-bold mb-1">Canteen Stalls</h4>
         <p class="text-muted mb-0">Select a stall to view its available menu.</p>

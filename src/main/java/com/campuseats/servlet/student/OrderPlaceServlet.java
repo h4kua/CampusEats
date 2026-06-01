@@ -8,7 +8,9 @@ import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 
 @WebServlet("/student/order/place")
@@ -21,12 +23,14 @@ public class OrderPlaceServlet extends HttpServlet {
             throws ServletException, IOException {
         int userId = (int) req.getSession().getAttribute("userId");
 
-        // Optional pickup time from <input type="datetime-local">
+        // Optional pickup time from <input type="time"> (HH:mm)
+        // Combines today's date with the student-selected time so the DB stores a full timestamp.
         Timestamp pickupTime = null;
         String pickupParam = req.getParameter("pickupTime");
         if (pickupParam != null && !pickupParam.isBlank()) {
             try {
-                pickupTime = Timestamp.valueOf(LocalDateTime.parse(pickupParam));
+                LocalTime time = LocalTime.parse(pickupParam);
+                pickupTime = Timestamp.valueOf(LocalDateTime.of(LocalDate.now(), time));
             } catch (DateTimeParseException e) {
                 // ignore — pickupTime stays null
             }

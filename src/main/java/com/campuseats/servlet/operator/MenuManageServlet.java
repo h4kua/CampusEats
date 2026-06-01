@@ -44,7 +44,7 @@ public class MenuManageServlet extends HttpServlet {
         req.getRequestDispatcher("/WEB-INF/views/operator/menu-manage.jsp").forward(req, resp);
     }
 
-    /** Availability toggle submitted from menu-manage.jsp. */
+    /** Toggle availability or delete from menu-manage.jsp. */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -55,13 +55,20 @@ public class MenuManageServlet extends HttpServlet {
                 resp.sendRedirect(req.getContextPath() + "/operator/dashboard");
                 return;
             }
-            int stallId   = stallOpt.get().getStallId();
-            int itemId    = Integer.parseInt(req.getParameter("itemId"));
-            boolean avail = "1".equals(req.getParameter("available"));
-            operatorService.toggleAvailability(itemId, stallId, avail);
-            req.getSession().setAttribute("flashMsg", "Status menu berhasil diubah.");
+            int stallId = stallOpt.get().getStallId();
+            int itemId  = Integer.parseInt(req.getParameter("itemId"));
+            String action = req.getParameter("action");
+
+            if ("delete".equals(action)) {
+                operatorService.deleteMenuItem(itemId, stallId);
+                req.getSession().setAttribute("flashMsg", "Item menu berhasil dihapus.");
+            } else {
+                boolean avail = "1".equals(req.getParameter("available"));
+                operatorService.toggleAvailability(itemId, stallId, avail);
+                req.getSession().setAttribute("flashMsg", "Status menu berhasil diubah.");
+            }
         } catch (NumberFormatException | SQLException e) {
-            req.getSession().setAttribute("flashMsg", "Gagal mengubah status menu.");
+            req.getSession().setAttribute("flashMsg", "Operasi gagal. Coba lagi.");
         }
         resp.sendRedirect(req.getContextPath() + "/operator/menu");
     }

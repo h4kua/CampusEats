@@ -20,6 +20,9 @@
 <nav class="navbar navbar-ce navbar-dark px-3">
     <a class="navbar-brand fw-bold" href="${pageContext.request.contextPath}/student/menu">CampusEats</a>
     <div class="d-flex align-items-center gap-3">
+        <a href="${pageContext.request.contextPath}/student/menu"
+           class="text-white text-decoration-none small">Home</a>
+        <span class="text-white small fw-semibold">My Orders</span>
         <a href="${pageContext.request.contextPath}/student/cart"
            class="text-white text-decoration-none small">Cart</a>
         <span class="text-white small">Hello, <strong>${sessionScope.userName}</strong></span>

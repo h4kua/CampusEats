@@ -29,8 +29,7 @@
            class="text-white text-decoration-none small">Dashboard</a>
         <a href="${pageContext.request.contextPath}/operator/menu"
            class="text-white text-decoration-none small">Manage Menu</a>
-        <a href="${pageContext.request.contextPath}/operator/report"
-           class="text-white text-decoration-none small fw-semibold">Report</a>
+        <span class="text-white small fw-semibold">Report</span>
         <span class="text-white small">Hello, <strong>${sessionScope.userName}</strong></span>
         <a href="${pageContext.request.contextPath}/logout" class="btn btn-outline-light btn-sm">Logout</a>
     </div>
@@ -50,17 +49,14 @@
 
         <!-- Period filter -->
         <div class="btn-group" role="group">
-            <c:forEach var="p" items="${['today','week','month','all']}">
-                <a href="${pageContext.request.contextPath}/operator/report?period=${p}"
-                   class="btn btn-outline-secondary btn-sm period-btn ${period == p ? 'active' : ''}">
-                    <c:choose>
-                        <c:when test="${p == 'today'}">Today</c:when>
-                        <c:when test="${p == 'week'}">7 Days</c:when>
-                        <c:when test="${p == 'month'}">30 Days</c:when>
-                        <c:otherwise>All</c:otherwise>
-                    </c:choose>
-                </a>
-            </c:forEach>
+            <a href="${pageContext.request.contextPath}/operator/report?period=today"
+               class="btn btn-outline-secondary btn-sm period-btn ${period == 'today' ? 'active' : ''}">Today</a>
+            <a href="${pageContext.request.contextPath}/operator/report?period=week"
+               class="btn btn-outline-secondary btn-sm period-btn ${period == 'week' ? 'active' : ''}">7 Days</a>
+            <a href="${pageContext.request.contextPath}/operator/report?period=month"
+               class="btn btn-outline-secondary btn-sm period-btn ${period == 'month' ? 'active' : ''}">30 Days</a>
+            <a href="${pageContext.request.contextPath}/operator/report?period=all"
+               class="btn btn-outline-secondary btn-sm period-btn ${period == 'all' ? 'active' : ''}">All</a>
         </div>
     </div>
 

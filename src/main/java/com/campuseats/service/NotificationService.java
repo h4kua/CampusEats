@@ -33,4 +33,12 @@ public class NotificationService {
     public void markAllRead(int userId) throws SQLException {
         notifDAO.markAllRead(userId);
     }
+
+    public void delete(int notifId, int userId) throws SQLException {
+        notifDAO.delete(notifId, userId);
+    }
+
+    public void deleteAll(int userId) throws SQLException {
+        notifDAO.deleteAll(userId);
+    }
 }

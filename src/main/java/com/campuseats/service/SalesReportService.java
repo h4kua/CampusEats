@@ -3,6 +3,7 @@ package com.campuseats.service;
 import com.campuseats.dao.SalesReportDAO;
 import com.campuseats.model.DailySalesSummary;
 import com.campuseats.model.ItemSalesSummary;
+import com.campuseats.model.StallReport;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -18,7 +19,7 @@ public class SalesReportService {
 
     /** Validates and normalises the period string. Defaults to "month". */
     public String normalisePeriod(String raw) {
-        return VALID_PERIODS.contains(raw) ? raw : "month";
+        return raw != null && VALID_PERIODS.contains(raw) ? raw : "month";
     }
 
     public long getTotalOrders(int stallId, String period) throws SQLException {
@@ -42,5 +43,34 @@ public class SalesReportService {
 
     public List<DailySalesSummary> getDailyRevenue(int stallId) throws SQLException {
         return dao.getDailyRevenue(stallId, 7);
+    }
+
+    public List<StallReport> getAllStallsSummary(String period) throws SQLException {
+        return dao.getAllStallsSummary(period);
+    }
+
+    // ── Admin-scoped (all stalls combined) ──────────────────────────────────
+
+    public long getTotalOrdersAll(String period) throws SQLException {
+        return dao.getTotalOrdersAll(period);
+    }
+
+    public BigDecimal getTotalRevenueAll(String period) throws SQLException {
+        return dao.getTotalRevenueAll(period);
+    }
+
+    public BigDecimal getAvgOrderValueAll(String period) throws SQLException {
+        long orders = dao.getTotalOrdersAll(period);
+        if (orders == 0) return BigDecimal.ZERO;
+        return dao.getTotalRevenueAll(period)
+                  .divide(BigDecimal.valueOf(orders), 2, java.math.RoundingMode.HALF_UP);
+    }
+
+    public List<ItemSalesSummary> getTopItemsAll(String period) throws SQLException {
+        return dao.getTopItemsAll(period, 5);
+    }
+
+    public List<DailySalesSummary> getDailyRevenueAll() throws SQLException {
+        return dao.getDailyRevenueAll(7);
     }
 }

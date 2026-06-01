@@ -2,7 +2,7 @@
 
 **Student:** Juan Javier Samuel Zaluchu (东万) · L25020002 · IT-2  
 **Course:** J2EE Course Design — Nanjing Xiaozhuang University 2026  
-**Stack:** Jakarta EE 10 · Servlet/JSP/JSTL · JDBC · BCrypt · MySQL 8 · Tomcat 11  
+**Stack:** Jakarta EE 10 · Servlet/JSP/JSTL · JDBC · BCrypt · MySQL 8 · Tomcat 10/11  
 **Build:** Maven WAR · Java 17 · `.\mvnw.cmd`  
 **Branch:** `master`
 
@@ -14,13 +14,13 @@
 |---|--------|--------|-----------|
 | 1 | Authentication & RBAC | ✅ Done | `LoginServlet`, `RegisterServlet`, `LogoutServlet`, `AuthService`, `UserDAO`, `LoginFilter`, `StudentFilter`, `OperatorFilter`, `AdminFilter` |
 | 2 | Menu Browsing | ✅ Done | `StudentMenuServlet`, `MenuService`, `MenuItemDAO`, `StallDAO`, `stalls.jsp`, `stall-menu.jsp` |
-| 3 | Cart & Order | ✅ Done | `CartServlet`, `CartAddServlet`, `CartUpdateServlet`, `CartRemoveServlet`, `OrderPlaceServlet`, `OrderHistoryServlet`, `CancelOrderServlet`, `CartDAO`, `OrderDAO`, `CartService`, `OrderService`, `cart.jsp`, `order-history.jsp`, `order-detail.jsp` |
+| 3 | Cart & Order | ✅ Done | `CartServlet`, `Cart{Add,Update,Remove}Servlet`, `OrderPlaceServlet`, `OrderHistoryServlet`, `CancelOrderServlet`, `CartDAO`, `OrderDAO`, `CartService`, `OrderService`, `cart.jsp`, `order-history.jsp`, `order-detail.jsp` |
 | 4 | Operator Dashboard | ✅ Done | `OperatorDashboardServlet`, `OrderStatusServlet`, `MenuManageServlet`, `MenuItemServlet`, `OperatorOrderDAO`, `OperatorService`, `operator/dashboard.jsp`, `menu-manage.jsp`, `menu-form.jsp` |
 | 5 | Review & Rating | ✅ Done | `ReviewServlet`, `ReviewDAO`, `ReviewService`, `review.jsp` |
 | 6 | Notification | ✅ Done | `NotificationServlet`, `NotifCountFilter`, `NotificationDAO`, `NotificationService`, `notifications.jsp` |
-| 7 | Sales Report (Operator) | ✅ Done | `SalesReportServlet`, `SalesReportDAO`, `SalesReportService`, `ItemSalesSummary`, `DailySalesSummary`, `operator/report.jsp` |
-| 7b | Sales Report (Admin — Spring Boot) | ✅ Done | `sales-report/` subproject — see section below |
-| Admin | Admin Dashboard | ✅ Done | `AdminDashboardServlet`, `AdminUserServlet`, `AdminStallServlet`, `admin/dashboard.jsp` |
+| 7a | Sales Report (Operator) | ✅ Done | `SalesReportServlet`, `SalesReportDAO`, `SalesReportService`, `ItemSalesSummary`, `DailySalesSummary`, `operator/report.jsp` |
+| 7b | Sales Report (Admin) | ✅ Done (in-app) | `AdminSalesReportServlet` at `/admin/report`, `StallReport`, `admin/report.jsp` — **replaces Spring Boot port 8081 link** |
+| 8 | Admin Dashboard | ✅ Done | `AdminDashboardServlet`, `AdminUserServlet`, `AdminStallServlet`, `admin/dashboard.jsp` |
 
 ---
 
@@ -28,35 +28,32 @@
 
 ```
 Browser
-  └── Tomcat 11 (port 8080) — main WAR
+  └── Tomcat 10 (port 8080) — main WAR
         ├── filter/     LoginFilter (/*), StudentFilter (/student/*),
         │               OperatorFilter (/operator/*), AdminFilter (/admin/*),
         │               NotifCountFilter (/student/*)
         ├── servlet/
-        │   ├── auth/   LoginServlet, RegisterServlet, LogoutServlet
-        │   ├── student/ StudentMenuServlet, CartServlet, Cart{Add,Update,Remove}Servlet,
-        │   │            OrderPlaceServlet, OrderHistoryServlet, CancelOrderServlet,
-        │   │            ReviewServlet, NotificationServlet
+        │   ├── auth/     LoginServlet, RegisterServlet, LogoutServlet
+        │   ├── student/  StudentMenuServlet, Cart{Add,Update,Remove}Servlet,
+        │   │             OrderPlaceServlet, OrderHistoryServlet, CancelOrderServlet,
+        │   │             ReviewServlet, NotificationServlet
         │   ├── operator/ OperatorDashboardServlet, OrderStatusServlet,
         │   │             MenuManageServlet, MenuItemServlet, SalesReportServlet
-        │   └── admin/   AdminDashboardServlet, AdminUserServlet, AdminStallServlet
+        │   └── admin/    AdminDashboardServlet, AdminUserServlet, AdminStallServlet,
+        │                 AdminSalesReportServlet
         ├── service/    AuthService, MenuService, CartService, OrderService,
         │               OperatorService, ReviewService, NotificationService,
         │               SalesReportService
         ├── dao/        UserDAO, StallDAO, MenuItemDAO, CartDAO, OrderDAO,
         │               OperatorOrderDAO, ReviewDAO, NotificationDAO, SalesReportDAO
         ├── model/      User, Stall, MenuItem, CartItem, Order, OrderItem,
-        │               Review, Notification, ItemSalesSummary, DailySalesSummary
-        ├── config/     DBUtil (MySQL connection, password=1234)
+        │               Review, Notification, ItemSalesSummary, DailySalesSummary,
+        │               StallReport
+        ├── config/     DBUtil (MySQL, password=1234)
         └── views/      WEB-INF/views/{auth,student,operator,admin}/*.jsp
 
-  └── Spring Boot 3.2 (port 8081) — sales-report/ subproject
-        ├── SalesReportApp (@SpringBootApplication)
-        ├── controller/ ReportController (@GetMapping/@PostMapping /report)
-        ├── service/    ReportService
-        ├── dao/        ReportDAO (JdbcTemplate, 3 queries)
-        ├── dto/        ReportFilter, StallRevenue, TopItem, RegistrationTrend
-        └── templates/  report.html (Thymeleaf — th:object, th:field, th:each, th:text)
+  └── Spring Boot 3.2 (port 8081) — sales-report/ subproject (legacy, unused by app)
+        Kept for reference only. Admin report is now served in-app at /admin/report.
 ```
 
 ---
@@ -76,8 +73,7 @@ Browser
 | `reviews` | Per-item reviews — UNIQUE(user_id, item_id) |
 | `notifications` | Per-user order status change messages, `is_read` flag |
 
-**Setup script:** `campuseats_setup.sql`  
-**Password fix script:** `fix_passwords.sql`
+**Setup script:** `campuseats_setup.sql`
 
 ### Seed accounts
 
@@ -93,78 +89,151 @@ Browser
 
 ## Key Implementation Details
 
+### Order Status Lifecycle
+
+```
+PENDING → CONFIRMED → PREPARING → READY → COLLECTED
+       ↘ CANCELLED (operator reject or student cancel)
+```
+
+- Student can cancel only while `PENDING`
+- Operator advances: Confirm → Prepare → Ready → Collected; or Reject (→ CANCELLED)
+- Every status change triggers a `Notification` record for the student
+
+### Active Order Banner (Student Home)
+- `StudentMenuServlet.showStallList()` loads `OrderService.getActiveOrders(userId)` (status NOT IN COLLECTED, CANCELLED)
+- Displayed in `stalls.jsp` above the stall grid
+- Each card has a JS × dismiss button (`element.remove()`) — client-side only, does not cancel the order
+- Auto-refresh removed; user refreshes manually to see status updates
+
+### Pickup Time (Cart → Order)
+- Input: `<input type="time">` in `cart.jsp` — student selects hour:minute only
+- `OrderPlaceServlet` combines `LocalDate.now()` + `LocalTime.parse(param)` → full `Timestamp`
+- Operator and admin see the stored full timestamp (date + time)
+
+### Notification System
+- `NotifCountFilter` runs on all `/student/*` → injects `notifCount` into request
+- `NotificationServlet` POST actions: `read`, `readAll`, `delete`, `deleteAll`
+- Notifications page has per-item 🗑 delete + "Delete all" button
+
 ### Remember Me Cookie
 - Cookie name: `rememberMeId`, value: `userId`, maxAge: 7 days
 - Set in `LoginServlet.doPost()` when checkbox `remember=on`
 - Auto-login in `LoginFilter.doFilter()` — reads cookie, loads user from `UserDAO.findById()`
 - Cleared in `LogoutServlet.doPost()`
 
-### Order Cancellation
-- `POST /student/order/cancel` → `CancelOrderServlet`
-- Only cancels if `status = 'PENDING'` (scoped to `user_id`)
-- "Cancel Order" button visible in `order-history.jsp` for PENDING orders only
+### Operator Dashboard — Order Cards
+Each card shows:
+- Order # + student name + timestamp + pickup time (if set) + total
+- Item list with quantity, name, dietary badges: **V** (vegetarian, green), **H** (halal, blue), 🌶 (spicy, red)
+- Status action buttons (context-sensitive per status)
+- × button to dismiss card from view (JS `element.remove()`, does not mutate DB)
+- Dietary data loaded via `OperatorOrderDAO.findByStallOrderedWithItems()` — single LEFT JOIN query
 
-### Notification System
-- `NotifCountFilter` runs on all `/student/*` — injects `notifCount` into request attributes
-- `NotificationServlet` GET shows list; POST `action=read` (individual) or `action=readAll`
-- Notifications are created in `OperatorService.updateOrderStatus()` for every status change
+### Operator Menu CRUD
+- Add: GET/POST `/operator/menu/item` (no `itemId` param)
+- Edit: GET `/operator/menu/item?itemId=X` pre-fills form; POST saves
+- Toggle availability: POST `/operator/menu` with `available=0|1`
+- **Delete**: POST `/operator/menu` with `action=delete&itemId=X` — scoped to stall_id
 
-### Sales Report — Spring Boot
-- Separate Maven project at `sales-report/` — run with `cd sales-report && ..\mvnw.cmd spring-boot:run`
-- Accessible at `http://localhost:8081/report`
-- Admin dashboard navbar links to it directly
-- Three views: daily revenue per stall, top 10 items across all stalls, student registration trend
-- Date range filter uses `th:object`/`th:field` form binding per PDF §3.9
+### Admin Dashboard — Full CRUD
+**Stalls:**
+- Create: modal → `AdminStallServlet` `action=create`
+- Edit: JS pre-fills modal → `action=update` (name, description, operatorId)
+- Toggle active/inactive: `action=toggle`
+- Delete: confirm dialog → `action=delete`
 
-### Admin Dashboard
-- KPI cards: total students, operators, active stalls, today's orders + revenue
-- Stall table: activate/deactivate + "New Stall" modal (assigns operator)
-- User table: suspend/restore accounts (excludes ADMIN from display)
-- "New Account" modal: create OPERATOR or ADMIN account (BCrypt via `AuthService.registerWithRole()`)
+**Users/Students/Operators:**
+- Create: modal → `AdminUserServlet` `action=create` (role: STUDENT | OPERATOR | ADMIN)
+- Edit: JS pre-fills modal → `action=update` (name, email, role)
+- Suspend/Restore: `action=toggle`
+- Delete: confirm dialog → `action=delete`
+
+### Admin Sales Report (`/admin/report`)
+- Replaces the former Spring Boot port-8081 link
+- Same layout as operator report: KPI cards + Top 5 Items + Daily Revenue + per-stall breakdown
+- KPI/Top Items/Daily Revenue scope: **all stalls combined**
+- `SalesReportDAO` has two sets of methods: `getTotalOrders(stallId, period)` (operator) and `getTotalOrdersAll(period)` (admin)
+- Period filter: today / 7 days / 30 days / all (defaults to "month"; null-safe)
+
+### Navbar Consistency
+
+**Student** (6 pages — `stalls`, `stall-menu`, `order-history`, `order-detail`, `cart`, `notifications`):
+> Home · My Orders · Cart · Hello [name] · 🔔 · Logout
+> Current page shown as `fw-semibold` plain text, others as links.
+
+**Operator** (4 pages — `dashboard`, `menu-manage`, `menu-form`, `report`):
+> Dashboard · Manage Menu · Report · Hello [name] · Logout
+
+**Admin** (2 pages — `dashboard`, `report`):
+> Dashboard · Sales Report · Hello [name] · Logout
 
 ---
 
-## Pending / Known Issues
+## SalesReportDAO Method Map
+
+| Method | Scope | Used by |
+|--------|-------|---------|
+| `getTotalOrders(stallId, period)` | Single stall | `SalesReportServlet` (operator) |
+| `getTotalRevenue(stallId, period)` | Single stall | `SalesReportServlet` |
+| `getTopItems(stallId, period, limit)` | Single stall | `SalesReportServlet` |
+| `getDailyRevenue(stallId, days)` | Single stall | `SalesReportServlet` |
+| `getAllStallsSummary(period)` | All stalls | `AdminSalesReportServlet` |
+| `getTotalOrdersAll(period)` | All stalls | `AdminSalesReportServlet` |
+| `getTotalRevenueAll(period)` | All stalls | `AdminSalesReportServlet` |
+| `getTopItemsAll(period, limit)` | All stalls | `AdminSalesReportServlet` |
+| `getDailyRevenueAll(days)` | All stalls | `AdminSalesReportServlet` |
+
+---
+
+## Known Issues / Orphaned Files
 
 | Item | Notes |
 |------|-------|
-| `menu.jsp` | Orphaned placeholder — `StudentMenuServlet` forwards to `stalls.jsp` directly, this file is never rendered |
-| `HelloServlet.java` | Scaffold leftover in wrong package (`campuseats.campuseats`) — unused |
-| Operator Sales Report | `operator/report.jsp` + `SalesReportServlet` show per-stall data only (not PDF §3.9 Spring Boot admin version — that's `sales-report/`) |
-| No test coverage | No JUnit tests written; JUnit 5 dependency present in pom.xml |
+| `menu.jsp` | Orphaned placeholder — `StudentMenuServlet` forwards to `stalls.jsp`, never rendered |
+| `HelloServlet.java` | Scaffold leftover in package `campuseats.campuseats` — unused |
+| `sales-report/` subproject | Spring Boot app (port 8081) — kept in repo but no longer linked from admin dashboard; admin report is now in-app |
+| No test coverage | No JUnit tests written; JUnit 5 dependency present in `pom.xml` |
+| Order model `items` field | Initialized as `new ArrayList<>()` in field declaration — safe for all code paths |
 
 ---
 
 ## How to Run
 
 ```bash
-# 1. Ensure MySQL is running with database campuseats
+# 1. Ensure MySQL is running, database campuseats exists
 #    Run campuseats_setup.sql if starting fresh
 
-# 2. Main J2EE app — deploy WAR to Tomcat 11
-#    IntelliJ: Run configuration targeting Tomcat on port 8080
-.\mvnw.cmd package   # produces target/CampusEats-1.0-SNAPSHOT.war
+# 2. Build & deploy main WAR to Tomcat 10 on port 8080
+.\mvnw.cmd package
+# Deploy target/CampusEats-1.0-SNAPSHOT.war via IntelliJ Tomcat run config
 
-# 3. Spring Boot Sales Report (Admin analytics)
-cd sales-report
-..\mvnw.cmd spring-boot:run   # starts on port 8081
-# Access: http://localhost:8081/report
+# 3. Access
+#    Student:  http://localhost:8080/CampusEats_war_exploded/student/menu
+#    Operator: http://localhost:8080/CampusEats_war_exploded/operator/dashboard
+#    Admin:    http://localhost:8080/CampusEats_war_exploded/admin/dashboard
 ```
 
 ---
 
-## Git Log (summary)
+## Recent Changes (this session)
 
-```
-e84c4a4  fix: set MySQL password to 1234 in DBUtil + translate login error to English
-241b004  fix: set MySQL password to 1234 in DBUtil + translate login error to English
-43b769c  chore: add corrected database setup SQL
-8384444  fix: close all PDF spec gaps + translate entire UI to English
-7e0e044  feat: implement Module 7 — Sales Report
-d736e61  feat: implement Module 6 — Notification
-9c3609b  feat: implement Module 5 — Review & Rating
-4740a97  feat: implement Module 4 — Stall Operator Order Management
-b835c1c  feat: implement Module 3 — Cart & Order Placement
-8f0e735  feat: implement Module 2 — Menu Browsing & Stall Discovery
-7f50301  feat: scaffold project and implement Module 1 authentication
-```
+| Area | Change |
+|------|--------|
+| **Bug fix** | `SalesReportService.normalisePeriod(null)` → NPE fixed (null guard before `Set.contains`) |
+| **Bug fix** | `operator/report.jsp` EL list literal `${[...]}` → replaced with hardcoded buttons |
+| **Student home** | Active orders banner with × dismiss; `OrderDAO.findActiveByUser()` + `StudentMenuServlet` |
+| **Student pickup time** | `datetime-local` → `time` only; servlet auto-prepends today's date |
+| **Student notifications** | Per-item delete button + "Delete all"; `NotificationDAO/Service/Servlet` updated |
+| **Student navbars** | All 6 pages standardized: Home · My Orders · Cart · 🔔 · Logout |
+| **Operator dashboard** | Item list per order + dietary badges (V/H/🌶) + × dismiss per card |
+| **Operator dashboard** | `OperatorOrderDAO.findByStallOrderedWithItems()` — one JOIN, no N+1 |
+| **Operator menu** | Delete button (🗑) per item; `MenuItemDAO.delete()` scoped to stallId |
+| **Operator navbars** | All 4 pages standardized: Dashboard · Manage Menu · Report |
+| **Admin report** | In-app `/admin/report` replaces localhost:8081 link; same layout as operator report |
+| **Admin stall CRUD** | Edit modal + Delete button; `StallDAO.update/delete()` + `AdminStallServlet` |
+| **Admin user CRUD** | Edit modal + Delete button; `UserDAO.update/delete()` + `AdminUserServlet` |
+| **Admin navbars** | Both pages standardized: Dashboard · Sales Report |
+| **New model** | `StallReport.java` — DTO for admin per-stall revenue summary |
+| **New servlet** | `AdminSalesReportServlet` at `/admin/report` |
+| **New view** | `admin/report.jsp` |

@@ -9,6 +9,9 @@ public class OrderItem {
     private String itemName;
     private int quantity;
     private BigDecimal price;
+    private boolean vegetarian;
+    private boolean halal;
+    private boolean spicy;
 
     public OrderItem() {}
 
@@ -29,6 +32,13 @@ public class OrderItem {
 
     public BigDecimal getPrice() { return price; }
     public void setPrice(BigDecimal price) { this.price = price; }
+
+    public boolean isVegetarian()          { return vegetarian; }
+    public void setVegetarian(boolean v)   { this.vegetarian = v; }
+    public boolean isHalal()               { return halal; }
+    public void setHalal(boolean v)        { this.halal = v; }
+    public boolean isSpicy()               { return spicy; }
+    public void setSpicy(boolean v)        { this.spicy = v; }
 
     public BigDecimal getSubtotal() {
         return price != null ? price.multiply(BigDecimal.valueOf(quantity)) : BigDecimal.ZERO;

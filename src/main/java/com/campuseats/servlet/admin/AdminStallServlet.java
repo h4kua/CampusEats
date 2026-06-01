@@ -43,6 +43,24 @@ public class AdminStallServlet extends HttpServlet {
                     stallDAO.insert(stall);
                     req.getSession().setAttribute("flashMsg", "Stall '" + name.trim() + "' created.");
                 }
+                case "update" -> {
+                    int    stallId     = Integer.parseInt(req.getParameter("stallId"));
+                    String name        = req.getParameter("name");
+                    String description = req.getParameter("description");
+                    int    operatorId  = Integer.parseInt(req.getParameter("operatorId"));
+                    if (name == null || name.isBlank()) {
+                        req.getSession().setAttribute("flashError", "Stall name is required.");
+                        break;
+                    }
+                    stallDAO.update(stallId, name.trim(),
+                            description == null ? "" : description.trim(), operatorId);
+                    req.getSession().setAttribute("flashMsg", "Stall updated.");
+                }
+                case "delete" -> {
+                    int stallId = Integer.parseInt(req.getParameter("stallId"));
+                    stallDAO.delete(stallId);
+                    req.getSession().setAttribute("flashMsg", "Stall deleted.");
+                }
             }
         } catch (SQLException | NumberFormatException e) {
             req.getSession().setAttribute("flashError", "Operation failed: " + e.getMessage());

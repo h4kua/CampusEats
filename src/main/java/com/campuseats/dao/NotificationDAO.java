@@ -69,6 +69,25 @@ public class NotificationDAO {
         }
     }
 
+    public void delete(int notifId, int userId) throws SQLException {
+        String sql = "DELETE FROM notifications WHERE notif_id = ? AND user_id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, notifId);
+            ps.setInt(2, userId);
+            ps.executeUpdate();
+        }
+    }
+
+    public void deleteAll(int userId) throws SQLException {
+        String sql = "DELETE FROM notifications WHERE user_id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            ps.executeUpdate();
+        }
+    }
+
     private Notification mapRow(ResultSet rs) throws SQLException {
         Notification n = new Notification();
         n.setNotifId(rs.getInt("notif_id"));

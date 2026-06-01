@@ -19,9 +19,11 @@
 <body>
 
 <nav class="navbar navbar-ce navbar-dark px-3">
-    <a class="navbar-brand fw-bold"
-       href="${pageContext.request.contextPath}/operator/dashboard">CampusEats — Operator</a>
+    <a class="navbar-brand fw-bold" href="${pageContext.request.contextPath}/operator/dashboard">CampusEats — Operator</a>
     <div class="d-flex align-items-center gap-3">
+        <a href="${pageContext.request.contextPath}/operator/dashboard"
+           class="text-white text-decoration-none small">Dashboard</a>
+        <span class="text-white small fw-semibold">Manage Menu</span>
         <a href="${pageContext.request.contextPath}/operator/report"
            class="text-white text-decoration-none small">Report</a>
         <span class="text-white small">Hello, <strong>${sessionScope.userName}</strong></span>
@@ -111,6 +113,14 @@
                                                         class="btn btn-sm ${item.available ? 'btn-outline-warning' : 'btn-outline-success'}">
                                                     ${item.available ? 'Disable' : 'Enable'}
                                                 </button>
+                                            </form>
+                                            <form method="post"
+                                                  action="${pageContext.request.contextPath}/operator/menu"
+                                                  onsubmit="return confirm('Delete ${item.name}?')">
+                                                <input type="hidden" name="itemId" value="${item.itemId}">
+                                                <input type="hidden" name="action" value="delete">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                        title="Delete">&#x1F5D1;</button>
                                             </form>
                                         </div>
                                     </td>

@@ -38,7 +38,7 @@ public class OperatorDashboardServlet extends HttpServlet {
                 return;
             }
             Stall stall = stallOpt.get();
-            List<Order> orders = operatorService.getOrders(stall.getStallId());
+            List<Order> orders = operatorService.getOrdersWithItems(stall.getStallId());
             req.setAttribute("stall",  stall);
             req.setAttribute("orders", orders);
         } catch (SQLException e) {
