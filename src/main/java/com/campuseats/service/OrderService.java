@@ -73,4 +73,15 @@ public class OrderService {
     public Optional<Order> getOrderDetail(int orderId, int userId) throws SQLException {
         return orderDAO.findByIdWithItems(orderId, userId);
     }
+
+    /**
+     * Removes a completed order (COLLECTED or CANCELLED) from the student's history.
+     * Active orders cannot be deleted this way.
+     *
+     * @return true if deleted; false if the order doesn't exist, isn't owned by userId,
+     *         or isn't in a terminal status
+     */
+    public boolean deleteFromHistory(int orderId, int userId) throws SQLException {
+        return orderDAO.deleteFromHistory(orderId, userId);
+    }
 }

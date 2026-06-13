@@ -42,7 +42,7 @@ public class OperatorDashboardServlet extends HttpServlet {
             req.setAttribute("stall",  stall);
             req.setAttribute("orders", orders);
         } catch (SQLException e) {
-            req.setAttribute("error", "Gagal memuat data. Coba lagi nanti.");
+            req.setAttribute("error", "Failed to load data. Please try again later.");
         }
         req.getRequestDispatcher("/WEB-INF/views/operator/dashboard.jsp").forward(req, resp);
     }

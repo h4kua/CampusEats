@@ -37,3 +37,13 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Generated / temp files ###
+node_modules/
+package-lock.json
+package.json
+*.docx
+*.pptx
+doc_extract.txt
+generate_*.py
+generate_*.js

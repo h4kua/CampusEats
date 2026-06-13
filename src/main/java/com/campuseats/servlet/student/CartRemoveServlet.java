@@ -22,7 +22,7 @@ public class CartRemoveServlet extends HttpServlet {
             int cartItemId = Integer.parseInt(req.getParameter("cartItemId"));
             cartService.removeItem(cartItemId, userId);
         } catch (NumberFormatException | SQLException e) {
-            req.getSession().setAttribute("flashError", "Gagal menghapus item.");
+            req.getSession().setAttribute("flashError", "Failed to remove item.");
         }
         resp.sendRedirect(req.getContextPath() + "/student/cart");
     }

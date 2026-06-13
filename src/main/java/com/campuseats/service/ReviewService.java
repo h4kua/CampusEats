@@ -32,10 +32,10 @@ public class ReviewService {
             throws SQLException {
         if (!reviewDAO.hasPurchased(userId, itemId)) {
             throw new IllegalStateException(
-                "Ulasan hanya bisa diberikan setelah pesanan berstatus COLLECTED.");
+                "Reviews can only be submitted after your order status is COLLECTED.");
         }
         if (reviewDAO.hasReviewed(userId, itemId)) {
-            throw new IllegalStateException("Anda sudah memberikan ulasan untuk item ini.");
+            throw new IllegalStateException("You have already reviewed this item.");
         }
         if (rating < 1 || rating > 5) {
             throw new IllegalArgumentException("Rating harus antara 1 sampai 5 bintang.");

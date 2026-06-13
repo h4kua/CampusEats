@@ -20,7 +20,7 @@ public class OrderDAO {
                       BigDecimal totalPrice, Timestamp pickupTime) throws SQLException {
         String sql = """
                 INSERT INTO orders (user_id, stall_id, total_price, status, pickup_time)
-                VALUES (?, ?, ?, 'PENDING', ?)
+                VALUES (?, ?, ?, 'AWAITING_PAYMENT', ?)
                 """;
         try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setInt(1, userId);
@@ -32,7 +32,7 @@ public class OrderDAO {
                 if (rs.next()) return rs.getInt(1);
             }
         }
-        throw new SQLException("Gagal mendapatkan generated order_id.");
+        throw new SQLException("Failed to obtain generated order_id.");
     }
 
     /** Insert one order line item within the caller's transaction connection. */
@@ -126,17 +126,89 @@ public class OrderDAO {
         return orders;
     }
 
-    /** Cancel a PENDING order. Only the owning student can cancel. */
+    /** Update order status within an existing transaction connection. */
+    public void updateStatus(Connection conn, int orderId, String newStatus) throws SQLException {
+        String sql = "UPDATE orders SET status = ? WHERE order_id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, newStatus);
+            ps.setInt(2, orderId);
+            ps.executeUpdate();
+        }
+    }
+
+    /** Cancel an AWAITING_PAYMENT or PENDING order. Only the owning student can cancel. */
     public boolean cancelOrder(int orderId, int userId) throws SQLException {
         String sql = """
                 UPDATE orders SET status = 'CANCELLED'
-                WHERE order_id = ? AND user_id = ? AND status = 'PENDING'
+                WHERE order_id = ? AND user_id = ? AND status IN ('AWAITING_PAYMENT','PENDING')
                 """;
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, orderId);
             ps.setInt(2, userId);
             return ps.executeUpdate() > 0;
+        }
+    }
+
+    /**
+     * Permanently removes a COLLECTED or CANCELLED order from the student's history.
+     * Deletes child rows (notifications, order_items) first to satisfy FK constraints,
+     * then removes the order itself — all inside a single transaction.
+     *
+     * @return true if the order was deleted; false if it wasn't found or isn't in a
+     *         terminal status (COLLECTED / CANCELLED)
+     */
+    public boolean deleteFromHistory(int orderId, int userId) throws SQLException {
+        // First verify the order exists, belongs to this user, and is in a terminal state
+        String checkSql = """
+                SELECT order_id FROM orders
+                WHERE order_id = ? AND user_id = ?
+                  AND status IN ('COLLECTED','CANCELLED')
+                """;
+        try (Connection conn = DBUtil.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                // Ownership + status guard
+                try (PreparedStatement ps = conn.prepareStatement(checkSql)) {
+                    ps.setInt(1, orderId);
+                    ps.setInt(2, userId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) {
+                            conn.rollback();
+                            return false;
+                        }
+                    }
+                }
+
+                // 1. Delete notifications referencing this order
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "DELETE FROM notifications WHERE order_id = ?")) {
+                    ps.setInt(1, orderId);
+                    ps.executeUpdate();
+                }
+
+                // 2. Delete order line items
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "DELETE FROM order_items WHERE order_id = ?")) {
+                    ps.setInt(1, orderId);
+                    ps.executeUpdate();
+                }
+
+                // 3. Delete the order record itself
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "DELETE FROM orders WHERE order_id = ? AND user_id = ?")) {
+                    ps.setInt(1, orderId);
+                    ps.setInt(2, userId);
+                    ps.executeUpdate();
+                }
+
+                conn.commit();
+                return true;
+
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
         }
     }
 

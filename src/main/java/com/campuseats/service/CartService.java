@@ -22,14 +22,14 @@ public class CartService {
     public void addToCart(int userId, int itemId, int requestedStallId) throws SQLException {
         Optional<MenuItem> itemOpt = menuItemDAO.findById(itemId);
         if (itemOpt.isEmpty() || !itemOpt.get().isAvailable()) {
-            throw new IllegalArgumentException("Menu tidak tersedia.");
+            throw new IllegalArgumentException("Menu item is not available.");
         }
 
         int cartStallId = cartDAO.getStallIdFromCart(userId);
         if (cartStallId != 0 && cartStallId != requestedStallId) {
             throw new IllegalStateException(
-                "Keranjang Anda sudah berisi item dari stall lain. " +
-                "Kosongkan keranjang terlebih dahulu sebelum memesan dari stall ini.");
+                "Your cart already contains items from another stall. " +
+                "Please clear your cart before ordering from a different stall.");
         }
 
         cartDAO.addOrUpdateItem(userId, itemId, 1);

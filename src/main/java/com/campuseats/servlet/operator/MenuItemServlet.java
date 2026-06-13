@@ -37,7 +37,7 @@ public class MenuItemServlet extends HttpServlet {
                                .ifPresent(item -> req.setAttribute("editItem", item));
             }
         } catch (NumberFormatException | SQLException e) {
-            req.setAttribute("error", "Gagal memuat data.");
+            req.setAttribute("error", "Failed to load data.");
         }
         req.getRequestDispatcher("/WEB-INF/views/operator/menu-form.jsp").forward(req, resp);
     }
@@ -63,7 +63,7 @@ public class MenuItemServlet extends HttpServlet {
             boolean spicy      = "on".equals(req.getParameter("spicy"));
 
             if (name == null || name.isBlank() || priceStr == null || priceStr.isBlank()) {
-                req.getSession().setAttribute("flashMsg", "Nama dan harga wajib diisi.");
+                req.getSession().setAttribute("flashMsg", "Name and price are required.");
                 resp.sendRedirect(req.getContextPath() + "/operator/menu");
                 return;
             }
@@ -76,14 +76,14 @@ public class MenuItemServlet extends HttpServlet {
                         Integer.parseInt(itemIdParam), stallId,
                         name, description, price, category,
                         veg, halal, spicy, available);
-                req.getSession().setAttribute("flashMsg", "Menu berhasil diperbarui.");
+                req.getSession().setAttribute("flashMsg", "Menu item updated successfully.");
             } else {
                 operatorService.addMenuItem(stallId, name, description, price, category,
                         veg, halal, spicy);
-                req.getSession().setAttribute("flashMsg", "Menu baru berhasil ditambahkan.");
+                req.getSession().setAttribute("flashMsg", "New menu item added successfully.");
             }
         } catch (NumberFormatException | SQLException e) {
-            req.getSession().setAttribute("flashMsg", "Gagal menyimpan menu. Coba lagi.");
+            req.getSession().setAttribute("flashMsg", "Failed to save menu item. Please try again.");
         }
         resp.sendRedirect(req.getContextPath() + "/operator/menu");
     }

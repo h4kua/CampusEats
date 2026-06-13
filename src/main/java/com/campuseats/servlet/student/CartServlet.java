@@ -28,7 +28,7 @@ public class CartServlet extends HttpServlet {
             req.getSession().removeAttribute("flashError");
         }
         if ("1".equals(req.getParameter("added"))) {
-            req.setAttribute("success", "Item berhasil ditambahkan ke keranjang.");
+            req.setAttribute("success", "Item added to cart successfully.");
         }
 
         try {
@@ -39,7 +39,7 @@ public class CartServlet extends HttpServlet {
             req.setAttribute("cartItems", items);
             req.setAttribute("cartTotal", total);
         } catch (SQLException e) {
-            req.setAttribute("error", "Gagal memuat keranjang. Coba lagi nanti.");
+            req.setAttribute("error", "Failed to load cart. Please try again later.");
         }
         req.getRequestDispatcher("/WEB-INF/views/student/cart.jsp").forward(req, resp);
     }

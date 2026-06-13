@@ -39,7 +39,7 @@ public class MenuManageServlet extends HttpServlet {
             req.setAttribute("stall", stall);
             req.setAttribute("items", items);
         } catch (SQLException e) {
-            req.setAttribute("error", "Gagal memuat menu.");
+            req.setAttribute("error", "Failed to load menu.");
         }
         req.getRequestDispatcher("/WEB-INF/views/operator/menu-manage.jsp").forward(req, resp);
     }
@@ -61,14 +61,14 @@ public class MenuManageServlet extends HttpServlet {
 
             if ("delete".equals(action)) {
                 operatorService.deleteMenuItem(itemId, stallId);
-                req.getSession().setAttribute("flashMsg", "Item menu berhasil dihapus.");
+                req.getSession().setAttribute("flashMsg", "Menu item deleted successfully.");
             } else {
                 boolean avail = "1".equals(req.getParameter("available"));
                 operatorService.toggleAvailability(itemId, stallId, avail);
-                req.getSession().setAttribute("flashMsg", "Status menu berhasil diubah.");
+                req.getSession().setAttribute("flashMsg", "Menu item status updated successfully.");
             }
         } catch (NumberFormatException | SQLException e) {
-            req.getSession().setAttribute("flashMsg", "Operasi gagal. Coba lagi.");
+            req.getSession().setAttribute("flashMsg", "Operation failed. Please try again.");
         }
         resp.sendRedirect(req.getContextPath() + "/operator/menu");
     }

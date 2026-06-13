@@ -32,7 +32,7 @@ public class LoginServlet extends HttpServlet {
         String password = req.getParameter("password");
 
         if (email == null || email.isBlank() || password == null || password.isBlank()) {
-            req.setAttribute("error", "Email dan password wajib diisi.");
+            req.setAttribute("error", "Email and password are required.");
             req.getRequestDispatcher("/WEB-INF/views/auth/login.jsp").forward(req, resp);
             return;
         }
@@ -40,7 +40,7 @@ public class LoginServlet extends HttpServlet {
         try {
             User user = authService.login(email.trim(), password);
             if (user == null) {
-                req.setAttribute("error", "Email atau password salah.");
+                req.setAttribute("error", "Incorrect email or password.");
                 req.getRequestDispatcher("/WEB-INF/views/auth/login.jsp").forward(req, resp);
                 return;
             }

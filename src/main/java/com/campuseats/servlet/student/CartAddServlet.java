@@ -44,7 +44,7 @@ public class CartAddServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + "/student/cart");
 
         } catch (SQLException e) {
-            req.getSession().setAttribute("flashError", "Gagal menambahkan item. Coba lagi.");
+            req.getSession().setAttribute("flashError", "Failed to add item. Please try again.");
             resp.sendRedirect(req.getContextPath() + "/student/cart");
         }
     }

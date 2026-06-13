@@ -23,7 +23,7 @@ public class CartUpdateServlet extends HttpServlet {
             int newQuantity = Integer.parseInt(req.getParameter("quantity"));
             cartService.updateQuantity(cartItemId, userId, newQuantity);
         } catch (NumberFormatException | SQLException e) {
-            req.getSession().setAttribute("flashError", "Gagal memperbarui keranjang.");
+            req.getSession().setAttribute("flashError", "Failed to update cart.");
         }
         resp.sendRedirect(req.getContextPath() + "/student/cart");
     }

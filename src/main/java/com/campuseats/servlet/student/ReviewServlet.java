@@ -43,7 +43,7 @@ public class ReviewServlet extends HttpServlet {
 
             Optional<MenuItem> itemOpt = menuItemDAO.findById(itemId);
             if (itemOpt.isEmpty()) {
-                resp.sendError(HttpServletResponse.SC_NOT_FOUND, "Item tidak ditemukan.");
+                resp.sendError(HttpServletResponse.SC_NOT_FOUND, "Item not found.");
                 return;
             }
 
@@ -59,14 +59,14 @@ public class ReviewServlet extends HttpServlet {
             req.setAttribute("hasPurchased", hasPurchased);
 
             if ("1".equals(req.getParameter("reviewed"))) {
-                req.setAttribute("success", "Ulasan berhasil dikirim. Terima kasih!");
+                req.setAttribute("success", "Review submitted successfully. Thank you!");
             }
 
         } catch (NumberFormatException e) {
             resp.sendRedirect(req.getContextPath() + "/student/menu");
             return;
         } catch (SQLException e) {
-            req.setAttribute("error", "Gagal memuat ulasan. Coba lagi nanti.");
+            req.setAttribute("error", "Failed to load reviews. Please try again later.");
         }
 
         req.getRequestDispatcher("/WEB-INF/views/student/review.jsp").forward(req, resp);
@@ -95,7 +95,7 @@ public class ReviewServlet extends HttpServlet {
                     + "/student/review?itemId=" + itemId + "&reviewed=1");
 
         } catch (NumberFormatException e) {
-            req.getSession().setAttribute("flashError", "Input rating tidak valid.");
+            req.getSession().setAttribute("flashError", "Invalid rating input.");
             resp.sendRedirect(req.getContextPath() + "/student/review?itemId=" + itemIdParam);
 
         } catch (IllegalStateException | IllegalArgumentException e) {
@@ -103,7 +103,7 @@ public class ReviewServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + "/student/review?itemId=" + itemIdParam);
 
         } catch (SQLException e) {
-            req.getSession().setAttribute("flashError", "Gagal menyimpan ulasan. Coba lagi.");
+            req.getSession().setAttribute("flashError", "Failed to save review. Please try again.");
             resp.sendRedirect(req.getContextPath() + "/student/review?itemId=" + itemIdParam);
         }
     }

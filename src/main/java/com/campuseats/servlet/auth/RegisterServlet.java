@@ -34,13 +34,13 @@ public class RegisterServlet extends HttpServlet {
         }
 
         if (!password.equals(confirmPassword)) {
-            req.setAttribute("error", "Password dan konfirmasi password tidak cocok.");
+            req.setAttribute("error", "Password and confirm password do not match.");
             req.getRequestDispatcher("/WEB-INF/views/auth/register.jsp").forward(req, resp);
             return;
         }
 
         if (password.length() < 6) {
-            req.setAttribute("error", "Password minimal 6 karakter.");
+            req.setAttribute("error", "Password must be at least 6 characters.");
             req.getRequestDispatcher("/WEB-INF/views/auth/register.jsp").forward(req, resp);
             return;
         }
@@ -48,13 +48,13 @@ public class RegisterServlet extends HttpServlet {
         try {
             boolean success = authService.register(fullName.trim(), email.trim(), password);
             if (!success) {
-                req.setAttribute("error", "Email sudah terdaftar. Gunakan email lain.");
+                req.setAttribute("error", "Email already registered. Please use a different email.");
                 req.getRequestDispatcher("/WEB-INF/views/auth/register.jsp").forward(req, resp);
                 return;
             }
             resp.sendRedirect(req.getContextPath() + "/login?registered=true");
         } catch (SQLException e) {
-            req.setAttribute("error", "Terjadi kesalahan sistem. Coba lagi nanti.");
+            req.setAttribute("error", "A system error occurred. Please try again later.");
             req.getRequestDispatcher("/WEB-INF/views/auth/register.jsp").forward(req, resp);
         }
     }

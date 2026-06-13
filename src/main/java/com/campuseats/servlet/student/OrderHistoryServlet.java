@@ -21,17 +21,24 @@ public class OrderHistoryServlet extends HttpServlet {
             throws ServletException, IOException {
         int userId = (int) req.getSession().getAttribute("userId");
 
-        // Flash success banner after order placement
-        String successOrderId = req.getParameter("success");
-        if (successOrderId != null) {
-            req.setAttribute("successOrderId", successOrderId);
+        // Flash success banner after payment
+        String paidOrderId = req.getParameter("paid");
+        if (paidOrderId != null) {
+            req.setAttribute("paidOrderId", paidOrderId);
+            req.getSession().removeAttribute("paymentSuccess"); // consumed
         }
 
-        // Flash error from session
+        // Flash error/info from session
         String flashError = (String) req.getSession().getAttribute("flashError");
         if (flashError != null) {
             req.setAttribute("error", flashError);
             req.getSession().removeAttribute("flashError");
+        }
+
+        String flashMsg = (String) req.getSession().getAttribute("flashMsg");
+        if (flashMsg != null) {
+            req.setAttribute("flashMsg", flashMsg);
+            req.getSession().removeAttribute("flashMsg");
         }
 
         // Detail view: ?orderId=X
@@ -56,7 +63,7 @@ public class OrderHistoryServlet extends HttpServlet {
             List<Order> orders = orderService.getOrderHistory(userId);
             req.setAttribute("orders", orders);
         } catch (SQLException e) {
-            req.setAttribute("error", "Gagal memuat riwayat pesanan.");
+            req.setAttribute("error", "Failed to load order history.");
         }
         req.getRequestDispatcher("/WEB-INF/views/student/order-history.jsp").forward(req, resp);
     }

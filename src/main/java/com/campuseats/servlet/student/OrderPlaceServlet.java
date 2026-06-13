@@ -38,14 +38,14 @@ public class OrderPlaceServlet extends HttpServlet {
 
         try {
             int orderId = orderService.placeOrder(userId, pickupTime);
-            resp.sendRedirect(req.getContextPath() + "/student/orders?success=" + orderId);
+            resp.sendRedirect(req.getContextPath() + "/student/payment?orderId=" + orderId);
 
         } catch (IllegalStateException e) {
             req.getSession().setAttribute("flashError", e.getMessage());
             resp.sendRedirect(req.getContextPath() + "/student/cart");
 
         } catch (SQLException e) {
-            req.getSession().setAttribute("flashError", "Gagal membuat pesanan. Coba lagi.");
+            req.getSession().setAttribute("flashError", "Failed to place order. Please try again.");
             resp.sendRedirect(req.getContextPath() + "/student/cart");
         }
     }

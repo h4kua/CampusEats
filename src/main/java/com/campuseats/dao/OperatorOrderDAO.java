@@ -22,9 +22,8 @@ public class OperatorOrderDAO {
                 FROM orders o
                 JOIN users u ON o.user_id = u.user_id
                 WHERE o.stall_id = ?
-                ORDER BY FIELD(o.status,
-                               'PENDING','CONFIRMED','PREPARING','READY',
-                               'COLLECTED','CANCELLED'),
+                  AND o.status NOT IN ('AWAITING_PAYMENT','COLLECTED','CANCELLED')
+                ORDER BY FIELD(o.status,'PENDING','CONFIRMED','PREPARING','READY'),
                          o.created_at DESC
                 """;
         List<Order> orders = new ArrayList<>();
@@ -56,9 +55,8 @@ public class OperatorOrderDAO {
                 LEFT JOIN order_items oi ON o.order_id = oi.order_id
                 LEFT JOIN menu_items  m  ON oi.item_id = m.item_id
                 WHERE o.stall_id = ?
-                ORDER BY FIELD(o.status,
-                               'PENDING','CONFIRMED','PREPARING','READY',
-                               'COLLECTED','CANCELLED'),
+                  AND o.status NOT IN ('AWAITING_PAYMENT','COLLECTED','CANCELLED')
+                ORDER BY FIELD(o.status,'PENDING','CONFIRMED','PREPARING','READY'),
                          o.created_at DESC,
                          oi.order_item_id
                 """;

@@ -39,7 +39,7 @@ public class SalesReportServlet extends HttpServlet {
             req.setAttribute("dailyRev",    reportSvc.getDailyRevenue(stallId));
 
         } catch (SQLException e) {
-            req.setAttribute("error", "Gagal memuat laporan. Coba lagi nanti.");
+            req.setAttribute("error", "Failed to load report. Please try again later.");
         }
 
         req.getRequestDispatcher("/WEB-INF/views/operator/report.jsp").forward(req, resp);
